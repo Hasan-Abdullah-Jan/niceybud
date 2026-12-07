@@ -57,22 +57,84 @@ NB.posts = [
   { slug: 'productivity-myths', title: '5 productivity myths AI finally killed', cat: 'Productivity', date: '2026-08-30', read: 5, author: 'Sara K.', hue: ['#2ef2b6', '#b6ff5c'], word: 'Focus', excerpt: 'Inbox zero, multitasking and more — what actually makes teams faster when AI is in the loop.' }
 ];
 
+/* Article bodies — one entry per post slug. Each section becomes an <h2> in the table of contents. */
+NB.postContent = {
+  'agentic-ai-small-business': {
+    intro: 'AI agents aren\'t just for big tech anymore. Small teams are using them to answer customers, qualify leads and write reports — and winning back <strong>10–30 hours a week</strong> in the process. Here\'s the practical playbook we use with clients.',
+    sections: [
+      { h: 'What an agent actually is', p: ['A chatbot answers questions. An <strong>agent</strong> pursues a goal: it plans steps, uses tools (your inbox, CRM, calendar, docs) and checks its own work before handing off.', 'That loop — <em>observe → decide → act → check</em> — is what turns AI from a novelty into a teammate.'] },
+      { h: 'Start with the boring work', p: ['The highest-ROI wins hide in repetitive tasks: copying data between tools, answering the same questions, building the same weekly report.'], callout: '💡 <strong>Rule of thumb:</strong> if a new hire could learn the task in a day, an agent can probably do 80% of it.' },
+      { h: 'Guardrails before glamour', p: ['Give every agent a narrow goal, the minimum tool access it needs, and a human checkpoint for anything irreversible — refunds, contracts, public posts.'], list: ['Define success metrics before you build.', 'Log every action the agent takes.', 'Escalate to a human when confidence is low.'] },
+      { h: 'Ship in two weeks, then expand', p: ['Pick one workflow, launch it, measure hours saved and errors avoided. Our clients who follow this pattern see results in month one instead of a year-long "transformation".'], quote: '“The best AI projects feel less like magic and more like a really reliable colleague.”' }
+    ]
+  },
+  'automation-stack': {
+    intro: 'Every client is different, but the tools that quietly run their operations are surprisingly similar. This is the <strong>seven-part stack</strong> we install again and again — and why each piece earns its place.',
+    sections: [
+      { h: 'The backbone: one source of truth', p: ['Before automating anything, pick where truth lives — usually your CRM or a simple database. Automations that sync five half-truths create chaos faster.'] },
+      { h: 'The glue: a workflow engine', p: ['n8n, Make or Zapier connect your apps and move data on triggers. We default to n8n for flexibility and cost, and Zapier for teams that want zero maintenance.'], code: 'trigger: new_stripe_payment\n  → crm.update(customer, status="active")\n  → slack.post("#wins", summary)\n  → email.send(template="welcome")' },
+      { h: 'The brains: AI steps', p: ['Summarize, classify, extract and draft — small AI steps inside workflows are where the magic compounds. An inbox that sorts itself is a quiet superpower.'] },
+      { h: 'The safety net: alerts & monitoring', p: ['Automations fail silently unless you make them loud. Every workflow we ship has error alerts, retries and a weekly health report.'], list: ['Retry with backoff on API errors.', 'Alert a human after the second failure.', 'Review run logs every Friday.'] }
+    ]
+  },
+  'brand-in-ai-era': {
+    intro: 'When anyone can generate a thousand blog posts and logos in an afternoon, content stops being scarce. What becomes scarce is <strong>trust</strong> — and trust is built by brands.',
+    sections: [
+      { h: 'Content is cheap, recognition is not', p: ['AI has made "good enough" content infinite. People respond by filtering harder — and they filter by brands they already recognize.'], quote: '“In a world of infinite content, a recognizable voice is the only moat left.”' },
+      { h: 'Consistency is a feature', p: ['A clear visual system and verbal voice let your team — and your AI tools — produce on-brand work at scale. Without it, automation just multiplies inconsistency.'] },
+      { h: 'Teach your AI your brand', p: ['We turn brand guidelines into prompts, examples and checklists so every AI-generated draft sounds like you, not like everyone else.'], list: ['Voice: three adjectives, with do / don\'t examples.', 'Visuals: palette, type, image style references.', 'Messaging: a library of approved claims and proof points.'] },
+      { h: 'Where to start', p: ['Audit your last 20 pieces of content. If you covered the logo, could you still tell they\'re yours? If not, start there.'] }
+    ]
+  },
+  'seo-ai-search': {
+    intro: 'Answer engines and AI overviews are rewriting how people search. Clicks are shifting — but <strong>visibility is still very winnable</strong> if you adapt how you publish.',
+    sections: [
+      { h: 'What changed', p: ['Searchers increasingly get a synthesized answer first. Your goal is no longer just "rank #1", but "be the source the answer cites".'] },
+      { h: 'Write for citation', p: ['Clear definitions, original data and expert opinions get quoted. Generic listicles get summarized and forgotten.'], callout: '📌 Publish one piece of <strong>original research</strong> per quarter — even a small survey of your customers is citable.' },
+      { h: 'Technical basics still matter', p: ['Fast pages, clean structure, schema markup and descriptive headings help both classic crawlers and AI systems understand you.'], list: ['Use one clear H1 and logical H2s.', 'Add Organization and Article schema.', 'Keep pages fast on mobile.'] },
+      { h: 'Measure what matters now', p: ['Track brand mentions, referral traffic from AI tools and assisted conversions — not just keyword rankings.'] }
+    ]
+  },
+  'design-that-moves': {
+    intro: 'Animation is often treated as decoration. Used well, it\'s a <strong>conversion tool</strong>: it guides attention, explains products and makes interfaces feel trustworthy.',
+    sections: [
+      { h: 'Motion as direction', p: ['The eye follows movement. A subtle reveal can lead visitors from headline to proof to call-to-action in the order you intended.'] },
+      { h: 'Motion as explanation', p: ['A three-second animation of a workflow can replace three paragraphs of copy. Show the before and after; let people see the value.'], quote: '“Good motion answers a question before the user asks it.”' },
+      { h: 'Performance is part of the design', p: ['Animate transforms and opacity, pause what\'s off-screen, and always respect reduced-motion preferences. Janky animation costs more trust than none at all.'], list: ['Prefer transform & opacity.', 'Keep interactions under 300ms.', 'Honor prefers-reduced-motion.'] },
+      { h: 'Test it like copy', p: ['A/B test motion the same way you test headlines. We\'ve seen micro-interactions lift sign-up rates by double digits.'] }
+    ]
+  },
+  'prompt-ops': {
+    intro: 'A clever prompt makes a great demo. A <strong>versioned, tested and monitored</strong> prompt makes a product. Welcome to PromptOps.',
+    sections: [
+      { h: 'Prompts are code', p: ['Store prompts in version control, review changes like pull requests, and never edit production prompts by hand in a dashboard.'], code: 'prompts/\n  support_reply/\n    v3.md\n    eval_cases.jsonl\n    CHANGELOG.md' },
+      { h: 'Evals before deploys', p: ['Keep a set of real examples with expected outcomes. Every prompt change runs against them before it ships.'], callout: '🧪 Start with just <strong>25 real cases</strong>. It catches most regressions and takes an afternoon to build.' },
+      { h: 'Monitor in production', p: ['Log inputs, outputs, latency and cost. Sample conversations weekly and feed failures back into your eval set.'], list: ['Track cost per task, not per token.', 'Flag low-confidence outputs for review.', 'Alert on sudden behavior changes.'] },
+      { h: 'Plan for model upgrades', p: ['New models arrive constantly. With evals in place, upgrading becomes a one-day test instead of a leap of faith.'] }
+    ]
+  },
+  'productivity-myths': {
+    intro: 'AI didn\'t just speed up work — it exposed which productivity habits were never working. Here are <strong>five myths</strong> we watched quietly die.',
+    sections: [
+      { h: 'Myth 1: Inbox zero is the goal', p: ['When AI triages, drafts and files for you, the goal shifts from an empty inbox to a short list of decisions only you can make.'] },
+      { h: 'Myth 2: Multitasking saves time', p: ['Agents multitask so humans don\'t have to. The winning pattern is deep focus for people and parallel work for machines.'], quote: '“Let the agents juggle. You think.”' },
+      { h: 'Myth 3: More meetings, more alignment', p: ['AI meeting notes that turn into tasks automatically make many status meetings unnecessary. Async updates are finally reliable.'] },
+      { h: 'Myths 4 & 5: Tools fix process / AI is for tech teams', p: ['Tools amplify whatever process you have — good or bad. And the biggest wins we see come from ops, finance and sales, not engineering.'], list: ['Fix the process on paper first.', 'Train every team, not just developers.', 'Measure hours saved per person per month.'] }
+    ]
+  }
+};
+
 NB.postBody = function (p) {
-  return `
-<p>Every week we talk to founders who feel the same tension: <strong>AI is clearly changing everything, but where do we actually start?</strong> This article is our honest, practical answer — based on real projects we\'ve shipped at NiceyBud.</p>
-<h2 id="s1">Start with the boring work</h2>
-<p>The highest-ROI wins are rarely the flashy ones. They hide in repetitive tasks: copying data between tools, answering the same questions, writing weekly reports. Make a list of every task your team repeats more than five times a week. That list is your roadmap.</p>
-<div class="callout">💡 <strong>Rule of thumb:</strong> if a task follows a pattern a new hire could learn in a day, an AI workflow can probably do 80% of it.</div>
-<h2 id="s2">Design the loop, not the bot</h2>
-<p>The magic of ${p.cat === 'AI' ? 'agentic systems' : 'modern systems'} isn\'t a single clever prompt — it\'s the loop: <em>observe → decide → act → check</em>. Give your system clear goals, the right tools and guardrails, and a human checkpoint where the stakes are high.</p>
-<blockquote>“The best AI projects feel less like magic and more like a really reliable colleague.”</blockquote>
-<ul><li>Define success metrics before you build anything.</li><li>Keep a human in the loop for irreversible actions.</li><li>Log everything — you\'ll thank yourself later.</li></ul>
-<h2 id="s3">Ship small, measure, expand</h2>
-<p>Pick one workflow. Ship it in two weeks. Measure hours saved and errors avoided. Then expand. Our clients who follow this pattern see results in the first month instead of a year-long "transformation".</p>
-<pre><code>workflow = nicey.flow("weekly-report")
-  .pull(["ga4", "hubspot", "stripe"])
-  .summarize(tone="executive")
-  .send(to="#leadership")</code></pre>
-<h2 id="s4">Where NiceyBud fits in</h2>
-<p>We help teams go from <em>"we should use AI"</em> to <em>"it\'s running in production"</em>. If you\'d like a second pair of eyes on your roadmap, <a href="contact.html" style="color:var(--mint)">book a free strategy call</a> — no slides, just practical ideas.</p>`;
+  const c = NB.postContent[p.slug];
+  if (!c) return `<p>${p.excerpt}</p>`;
+  const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return `<p class="prose__intro">${c.intro}</p>` + c.sections.map(s => `
+    <h2 id="${slug(s.h)}">${s.h}</h2>
+    ${s.p.map(x => `<p>${x}</p>`).join('')}
+    ${s.callout ? `<div class="callout">${s.callout}</div>` : ''}
+    ${s.list ? `<ul>${s.list.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
+    ${s.quote ? `<blockquote>${s.quote}</blockquote>` : ''}
+    ${s.code ? `<pre><code>${esc(s.code)}</code></pre>` : ''}`).join('') + `
+    <div class="callout callout--cta"><strong>Want this working in your business?</strong> NiceyBud helps teams go from "we should use AI" to "it's running in production". <a href="contact.html">Book a free strategy call →</a></div>`;
 };

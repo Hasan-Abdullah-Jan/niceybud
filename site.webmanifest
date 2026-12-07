@@ -1,0 +1,13 @@
+{
+  "name": "NiceyBud — AI Agency",
+  "short_name": "NiceyBud",
+  "description": "Your AI Partner for Growth, Creativity & Automation",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#04090f",
+  "theme_color": "#04090f",
+  "icons": [
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

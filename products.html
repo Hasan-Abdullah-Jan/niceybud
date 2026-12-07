@@ -2,20 +2,33 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Products — NiceyBud</title>
   <meta name="description" content="AI agents, automation tools and creative software by NiceyBud.">
-  <meta name="theme-color" content="#04090f">
-  <meta property="og:image" content="assets/banner.png">
-  <link rel="icon" href="assets/logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#04090f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f8f7" media="(prefers-color-scheme: light)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NiceyBud">
+  <meta property="og:title" content="Products — NiceyBud">
+  <meta property="og:description" content="AI agents, automation tools and creative software by NiceyBud.">
+  <meta property="og:image" content="assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('nb-theme');if(t)d.dataset.theme=t;}catch(e){}})(document.documentElement)</script>
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/pages.js" defer></script>
 </head>
 <body data-page="products">
+<noscript><nav class="nav nav--static" aria-label="Main"><a href="index.html">Home</a><a href="services.html">Services</a><a href="products.html">Products</a><a href="blog.html">Blog</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></noscript>
 <main>
   <header class="page-hero">
-    <svg class="page-hero__deco" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="dg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#b6ff5c"/><stop offset=".5" stop-color="#2ef2b6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><g fill="none" stroke="url(#dg)" stroke-width="1"><circle cx="200" cy="200" r="190" stroke-dasharray="4 8"><animateTransform attributeName="transform" type="rotate" from="0 200 200" to="360 200 200" dur="60s" repeatCount="indefinite"/></circle><circle cx="200" cy="200" r="140" opacity=".6"/><circle cx="200" cy="200" r="90" stroke-dasharray="60 30"><animateTransform attributeName="transform" type="rotate" from="360 200 200" to="0 200 200" dur="20s" repeatCount="indefinite"/></circle></g><image href="assets/logo.png" x="140" y="140" width="120" height="120" opacity=".9"/></svg>
+    <svg class="page-hero__deco" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="dg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#b6ff5c"/><stop offset=".5" stop-color="#2ef2b6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><g fill="none" stroke="url(#dg)" stroke-width="1"><circle cx="200" cy="200" r="190" stroke-dasharray="4 8"><animateTransform attributeName="transform" type="rotate" from="0 200 200" to="360 200 200" dur="60s" repeatCount="indefinite"/></circle><circle cx="200" cy="200" r="140" opacity=".6"/><circle cx="200" cy="200" r="90" stroke-dasharray="60 30"><animateTransform attributeName="transform" type="rotate" from="360 200 200" to="0 200 200" dur="20s" repeatCount="indefinite"/></circle></g><image href="assets/logo-192.webp" x="140" y="140" width="120" height="120"/></svg>
     <div class="container">
       <div class="breadcrumbs" data-reveal><a href="index.html">Home</a><span>/</span><span>Products</span></div>
       <span class="eyebrow" data-reveal><i></i>The NiceyBud shelf</span>
@@ -27,21 +40,19 @@
   <section class="section" style="padding-top:20px">
     <div class="container">
       <div class="toolbar" data-reveal>
-        <div class="filters">
-          <button class="filter on" data-cat="all">All</button><button class="filter" data-cat="agents">AI Agents</button><button class="filter" data-cat="automation">Automation</button><button class="filter" data-cat="marketing">Marketing</button><button class="filter" data-cat="design">Design</button><button class="filter" data-cat="productivity">Productivity</button>
+        <div class="filters" id="productFilters" role="group" aria-label="Filter by category">
+          <button class="filter" type="button" data-cat="all">All</button><button class="filter" type="button" data-cat="agents">AI Agents</button><button class="filter" type="button" data-cat="automation">Automation</button><button class="filter" type="button" data-cat="marketing">Marketing</button><button class="filter" type="button" data-cat="design">Design</button><button class="filter" type="button" data-cat="productivity">Productivity</button>
         </div>
-        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="pSearch" type="search" placeholder="Search products…" aria-label="Search products"></label>
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="pSearch" type="search" placeholder="Search products…" aria-label="Search products"><kbd>/</kbd></label>
       </div>
+      <p class="result-count" id="pCount" aria-live="polite"></p>
       <div class="products" id="productGrid"></div>
     </div>
   </section>
-  <div class="marquee"><div class="marquee__track"><span>14-day free trial</span><span>No credit card</span><span>Cancel anytime</span><span>Human support</span><span>14-day free trial</span><span>No credit card</span><span>Cancel anytime</span><span>Human support</span></div></div>
+  <div class="marquee" aria-hidden="true"><div class="marquee__track"><span>14-day free trial</span><span>No credit card</span><span>Cancel anytime</span><span>Human support</span><span>14-day free trial</span><span>No credit card</span><span>Cancel anytime</span><span>Human support</span></div></div>
   <section class="section"><div class="container"><div class="cta" data-reveal="scale"><div class="cta__blob"></div><span class="eyebrow"><i></i>Custom builds</span><h2 class="h2">Need a product that<br>doesn't exist yet?</h2><p class="lead">We build custom AI tools tailored to your workflow — usually in under six weeks.</p><div class="cta__btns"><a href="contact.html" class="btn btn--primary">Pitch us your idea →</a></div></div></div></section>
 </main>
 
   <div id="footer"></div>
-  <script src="js/data.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/pages.js"></script>
 </body>
 </html>

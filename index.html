@@ -2,25 +2,38 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>NiceyBud — Your AI Partner for Growth, Creativity & Automation</title>
   <meta name="description" content="NiceyBud is an AI agency building agentic AI, automation, marketing, branding and productivity solutions for ambitious businesses.">
-  <meta name="theme-color" content="#04090f">
-  <meta property="og:title" content="NiceyBud — AI Agency">
-  <meta property="og:description" content="Your AI Partner for Growth, Creativity & Automation">
-  <meta property="og:image" content="assets/banner.png">
-  <link rel="icon" href="assets/logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#04090f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f8f7" media="(prefers-color-scheme: light)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NiceyBud">
+  <meta property="og:title" content="NiceyBud — Your AI Partner for Growth, Creativity & Automation">
+  <meta property="og:description" content="NiceyBud is an AI agency building agentic AI, automation, marketing, branding and productivity solutions for ambitious businesses.">
+  <meta property="og:image" content="assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('nb-theme');if(t)d.dataset.theme=t;}catch(e){}})(document.documentElement)</script>
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" as="image" href="assets/logo-512.webp" imagesrcset="assets/logo-192.webp 192w, assets/logo-512.webp 512w" imagesizes="(max-width: 640px) 160px, 200px" fetchpriority="high">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NiceyBud","slogan":"Your AI Partner for Growth, Creativity & Automation","logo":"assets/icon-512.png","email":"support@niceybud.com","contactPoint":[{"@type":"ContactPoint","email":"support@niceybud.com","contactType":"customer support"},{"@type":"ContactPoint","email":"niceybud@gmail.com","contactType":"sales"}]}</script>
+  <script src="js/data.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/pages.js" defer></script>
 </head>
 <body data-page="home">
+<noscript><nav class="nav nav--static" aria-label="Main"><a href="index.html">Home</a><a href="services.html">Services</a><a href="products.html">Products</a><a href="blog.html">Blog</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></noscript>
 
   <div class="preloader" aria-hidden="true">
     <div class="preloader__inner">
       <div class="preloader__logo">
         <svg viewBox="0 0 120 120"><defs><linearGradient id="pl" x1="0" x2="1"><stop offset="0" stop-color="#b6ff5c"/><stop offset=".5" stop-color="#2ef2b6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle cx="60" cy="60" r="56" fill="none" stroke="url(#pl)" stroke-width="2" stroke-dasharray="90 260" stroke-linecap="round"/></svg>
-        <img src="assets/logo.png" alt="">
+        <img src="assets/logo-192.webp" width="76" height="76" alt="">
       </div>
       <div class="preloader__count">00</div>
       <div class="preloader__bar"><i></i></div>
@@ -36,8 +49,8 @@
         <div>
           <span class="eyebrow" data-reveal><i></i>AI agency · Now booking Q1 2027</span>
           <h1 class="h1 hero__title">
-            <span class="line" data-split>Your AI partner for</span>
-            <span class="line rotator" data-reveal="blur" style="--d:.35s"><span class="grad-text" id="rotator">Growth</span></span>
+            <span class="line" data-split>Your AI partner</span>
+            <span class="line line--rot" data-reveal="blur" style="--d:.25s">for <span class="rotator"><span class="grad-text" id="rotator">Growth</span></span></span>
           </h1>
           <p class="lead hero__sub" data-reveal style="--d:.3s">We build autonomous AI agents, self-running automations and unforgettable brands — so your business grows while you sleep.</p>
           <div class="hero__ctas" data-reveal style="--d:.45s">
@@ -45,24 +58,24 @@
             <a href="#agent" class="btn btn--ghost">Try our AI agent ⚡</a>
           </div>
           <div class="hero__meta" data-reveal style="--d:.6s">
-            <div class="avatars"><i style="background:#2ef2b6">AR</i><i style="background:#22d3ee">JK</i><i style="background:#b6ff5c">MS</i><i style="background:#a78bfa">+</i></div>
+            <div class="avatars" aria-hidden="true"><i style="background:#2ef2b6">A</i><i style="background:#22d3ee">J</i><i style="background:#b6ff5c">M</i><i style="background:#a78bfa">+</i></div>
             <div><strong>120+</strong><span>brands powered</span></div>
             <div><strong>4.9★</strong><span>client rating</span></div>
           </div>
         </div>
-        <div class="core" id="core" data-reveal="scale" style="--d:.2s">
+        <div class="core" id="core" data-reveal="scale">
           <div class="core__stage" id="coreStage">
             <div class="core__ring"></div><div class="core__ring"></div><div class="core__ring"></div>
-            <div class="core__center"><img src="assets/logo.png" alt="NiceyBud core" id="coreLogo" data-cursor="Click"></div>
+            <div class="core__center"><img src="assets/logo-512.webp" srcset="assets/logo-192.webp 192w, assets/logo-512.webp 512w" sizes="(max-width: 640px) 160px, 200px" width="512" height="512" fetchpriority="high" decoding="async" alt="NiceyBud logo" id="coreLogo" data-cursor="Click" role="button" tabindex="0" aria-label="Spin the NiceyBud logo"></div>
             <div id="chips"></div>
           </div>
         </div>
       </div>
-      <a href="#services" class="scroll-cue"><i></i>Scroll</a>
+      <a href="#services" class="scroll-cue" aria-label="Scroll to services"><i aria-hidden="true"></i>Scroll</a>
     </section>
 
     <!-- MARQUEE -->
-    <div class="marquee"><div class="marquee__track" id="mq1"></div></div>
+    <div class="marquee" aria-hidden="true"><div class="marquee__track" id="mq1"></div></div>
 
     <!-- SERVICES -->
     <section class="section" id="services">
@@ -101,12 +114,12 @@
         </div>
         <div class="terminal" data-reveal="right">
           <div class="terminal__bar"><i></i><i></i><i></i><span>bud@niceybud ~ agent</span><b>ONLINE</b></div>
-          <div class="terminal__body" id="term"><div class="ln t-dim">// Bud v4.2 ready. Choose a task on the left ✦</div><div class="ln"><span class="caret"></span></div></div>
+          <div class="terminal__body" id="term" role="log" aria-live="polite" aria-label="Agent demo output" tabindex="0"><div class="ln t-dim">// Bud v4.2 ready. Choose a task on the left ✦</div><div class="ln"><span class="caret"></span></div></div>
         </div>
       </div>
     </section>
 
-    <div class="marquee marquee--tilt marquee--reverse"><div class="marquee__track" id="mq2"></div></div>
+    <div class="marquee marquee--tilt marquee--reverse" aria-hidden="true"><div class="marquee__track" id="mq2"></div></div>
 
     <!-- STATS -->
     <section class="section">
@@ -163,8 +176,5 @@
   </main>
 
   <div id="footer"></div>
-  <script src="js/data.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/pages.js"></script>
 </body>
 </html>

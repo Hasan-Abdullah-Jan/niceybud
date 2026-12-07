@@ -12,38 +12,44 @@
     // rotating word with scramble
     const words = ['Growth', 'Creativity', 'Automation', 'Agents', 'Branding'];
     const rot = $('#rotator'); let wi = 0;
-    document.addEventListener('nb:ready', () => setInterval(() => { wi = (wi + 1) % words.length; NB.scramble(rot, words[wi]); }, 2600));
+    const startRot = () => setInterval(() => { if (document.hidden || rot.getBoundingClientRect().bottom < 0) return; wi = (wi + 1) % words.length; NB.scramble(rot, words[wi]); }, 2600);
+    if (NB.ready) startRot(); else document.addEventListener('nb:ready', startRot, { once: true });
 
     // orbit chips
     const chipWrap = $('#chips');
     const chipData = NB.services.slice(0, 7);
-    chipWrap.innerHTML = chipData.map(s => `<a class="chip" href="services.html#${s.id}">${I[s.icon]}${s.title.replace(' & Identity', '').replace('Web & Product ', '')}</a>`).join('');
-    const chips = $$('.chip', chipWrap);
-    let ang = 0;
-    (function orbit() {
-      ang += reduce ? 0 : .0016;
-      const core = $('#core'), R = core.offsetWidth / 2;
-      chips.forEach((c, i) => {
-        const a = ang + i / chips.length * Math.PI * 2, rr = R * (i % 2 ? .78 : .96);
-        c.style.left = (R + Math.cos(a) * rr) + 'px'; c.style.top = (R + Math.sin(a) * rr * .92) + 'px';
-      });
-      requestAnimationFrame(orbit);
-    })();
+    const short = { 'Branding & Identity': 'Branding', 'Web & Product Design': 'Web Design', 'Research & Innovation': 'Research', 'Productivity Solutions': 'Productivity' };
+    chipWrap.innerHTML = chipData.map(s => `<a class="chip" href="services.html#${s.id}">${I[s.icon]}${short[s.title] || s.title}</a>`).join('');
+    const chips = $$('.chip', chipWrap), core = $('#core');
+    let ang = -Math.PI / 2, R = core.offsetWidth / 2, orbVisible = true, oraf = 0;
+    const place = () => chips.forEach((c, i) => {
+      const a = ang + i / chips.length * Math.PI * 2, rr = R * (i % 2 ? .8 : .97);
+      c.style.transform = `translate3d(${R + Math.cos(a) * rr}px, ${R + Math.sin(a) * rr * .92}px, 0) translate(-50%, -50%)`;
+    });
+    new ResizeObserver(() => { R = core.offsetWidth / 2; place(); }).observe(core);
+    const orbit = () => { oraf = 0; if (!orbVisible || document.hidden) return; ang += .0016; place(); oraf = requestAnimationFrame(orbit); };
+    place();
+    if (!reduce) {
+      new IntersectionObserver(([e]) => { orbVisible = e.isIntersecting; if (orbVisible && !oraf) oraf = requestAnimationFrame(orbit); }).observe(core);
+      document.addEventListener('visibilitychange', () => { if (!oraf && orbVisible) oraf = requestAnimationFrame(orbit); });
+    }
     // parallax tilt core
     const stage = $('#coreStage');
     $('.hero').addEventListener('pointermove', e => {
-      if (reduce) return;
+      if (reduce || e.pointerType !== 'mouse') return;
       const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
       stage.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg)`;
     });
     // click logo → spin + confetti
     let clicks = 0;
-    $('#coreLogo').addEventListener('click', () => {
+    const coreLogo = $('#coreLogo');
+    coreLogo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); coreLogo.click(); } });
+    coreLogo.addEventListener('click', () => {
       const img = $('#coreLogo'); img.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(720deg) scale(1.2)' }, { transform: 'rotate(720deg) scale(1)' }], { duration: 1100, easing: 'cubic-bezier(.16,1,.3,1)' });
       if (++clicks % 3 === 0) { NB.confetti(); NB.toast('🌱 You found the secret bud. Stay curious!'); }
     });
 
-    marquee($('#mq1'), ['Agentic AI', 'Automation', 'Marketing', 'Branding & Design', 'Research & Innovation', 'Productivity Solutions', 'Web Experiences']);
+    marquee($('#mq1'), NB.services.map(s => s.title));
     marquee($('#mq2'), ['Think bigger', 'Automate smarter', 'Grow faster', 'Design bolder', 'Ship weekly']);
 
     // bento services
@@ -60,13 +66,21 @@
     }).join('') + `<a href="contact.html" class="card svc" data-reveal style="grid-column:span 4;background:var(--mint);color:#022;border-color:var(--mint)" data-cursor="Let's go"><span class="svc__num" style="color:#022">✦</span><div class="svc__icon" style="background:#022;color:var(--mint);border-color:#022">${I.spark}</div><h3 class="h3">Something custom?</h3><p style="color:#044">Tell us the wild idea. We love the ones that sound impossible.</p></a>`;
     // process horizontal scroll
     const proc = $('#process'), track = $('#track'), pbar = $('#pbar');
-    const setH = () => { proc.style.height = (track.scrollWidth - innerWidth + innerHeight + 200) + 'px'; };
-    setH(); addEventListener('resize', setH);
-    addEventListener('scroll', () => {
-      const r = proc.getBoundingClientRect(), max = proc.offsetHeight - innerHeight, p = Math.min(1, Math.max(0, -r.top / max));
-      track.style.transform = `translateX(${-p * (track.scrollWidth - innerWidth + 80)}px)`;
+    const mqSmall = matchMedia('(max-width: 760px)');
+    let dist = 0;
+    const setH = () => {
+      if (mqSmall.matches) { proc.style.height = ''; return; }
+      dist = Math.max(0, track.scrollWidth - innerWidth + 80);
+      proc.style.height = (dist + innerHeight * 1.2) + 'px';
+    };
+    setH(); addEventListener('resize', setH, { passive: true });
+    NB.onScroll(() => {
+      if (mqSmall.matches) return;
+      const r = proc.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      const max = proc.offsetHeight - innerHeight, p = Math.min(1, Math.max(0, -r.top / max));
+      track.style.transform = `translate3d(${-p * dist}px,0,0)`;
       pbar.style.transform = `scaleX(${p})`;
-    }, { passive: true });
+    });
 
     // agent terminal
     const tasks = [
@@ -76,7 +90,7 @@
       { q: 'Answer customer emails in my inbox', steps: [['tool', 'gmail.fetch(unread=34)'], ['think', 'Classifying: 19 FAQ · 9 orders · 4 refunds · 2 urgent'], ['tool', 'kb.search() → drafting 28 replies'], ['plan', 'Escalating 2 urgent + 4 refunds to humans']], out: '✉️ 28 replies sent in your brand voice · 6 escalated with summaries · est. 3.5 hours saved today.' }
     ];
     const term = $('#term'), pr = $('#prompts');
-    pr.innerHTML = tasks.map((t, i) => `<button class="prompt-chip" data-i="${i}">${t.q}</button>`).join('');
+    pr.innerHTML = tasks.map((t, i) => `<button class="prompt-chip" type="button" data-i="${i}" aria-controls="term">${t.q}</button>`).join('');
     let running = false;
     const line = (html, cls = '') => { const d = document.createElement('div'); d.className = 'ln ' + cls; d.innerHTML = html; term.appendChild(d); term.scrollTop = term.scrollHeight; return d; };
     const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
@@ -112,13 +126,16 @@
       ['Our lead pipeline tripled in a quarter. LeadHunter + their outbound playbook is a cheat code.', 'Diego Ramos', 'CEO, Nexa Freight', '#a78bfa'],
       ['Every interaction is thoughtful, creative and fast. Best agency experience we\'ve had, hands down.', 'Fatima Noor', 'CMO, Bloomwell', '#fb923c']
     ];
-    const tc = T.map(t => `<figure class="card testi"><div class="stars">★★★★★</div><p>“${t[0]}”</p><footer><span class="av" style="background:${t[3]}">${t[1].split(' ').map(x => x[0]).join('')}</span><div><b>${t[1]}</b><span>${t[2]}</span></div></footer></figure>`).join('');
-    $('#testi').innerHTML = tc + tc;
+    const tc = (hidden) => T.map(t => `<figure class="card testi"${hidden ? ' aria-hidden="true"' : ''}><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote><p>“${t[0]}”</p></blockquote><figcaption><span class="av" style="background:${t[3]}" aria-hidden="true">${t[1].split(' ').map(x => x[0]).join('')}</span><div><b>${t[1]}</b><span>${t[2]}</span></div></figcaption></figure>`).join('');
+    $('#testi').innerHTML = tc(false) + tc(true);
 
     // CTA blob follows cursor
     const cta = $('#cta'), blob = $('#ctaBlob');
-    cta.addEventListener('pointermove', e => { const r = cta.getBoundingClientRect(); blob.style.left = (e.clientX - r.left) + 'px'; blob.style.top = (e.clientY - r.top) + 'px'; });
-    cta.addEventListener('pointerleave', () => { blob.style.left = '50%'; blob.style.top = '50%'; });
+    if (NB.fine && !reduce) {
+      let raf = 0;
+      cta.addEventListener('pointermove', e => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const r = cta.getBoundingClientRect(); blob.style.left = (e.clientX - r.left) + 'px'; blob.style.top = (e.clientY - r.top) + 'px'; }); });
+      cta.addEventListener('pointerleave', () => { blob.style.left = '50%'; blob.style.top = '50%'; });
+    }
   });
 
   /* ================= SERVICES ================= */
@@ -126,141 +143,193 @@
     $('#svcList').innerHTML = NB.services.map((s, i) => `
       <div class="svc-row" id="${s.id}" data-reveal>
         <span class="svc-row__n">0${i + 1} /</span>
-        <div><div class="svc__icon" style="margin-bottom:18px">${I[s.icon]}</div><h3>${s.title}</h3></div>
+        <div><div class="svc__icon svc-row__icon" aria-hidden="true">${I[s.icon]}</div><h2 class="svc-row__title">${s.title}</h2></div>
         <div><p>${s.long}</p><div class="svc__tags">${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div></div>
         <a href="contact.html?service=${s.id}" class="arrow-btn" aria-label="Enquire about ${s.title}">${I.arrow}</a>
       </div>`).join('');
     marquee($('#mq1'), NB.services.map(s => s.title));
+    if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) { t.classList.add('in', 'svc-row--hit'); setTimeout(() => t.scrollIntoView({ block: 'center' }), 50); } }
 
     const plans = [
       { n: 'Spark', d: 'For founders testing the AI waters.', m: 990, f: ['1 automation workflow / month', 'AI strategy session', 'Brand & content audit', 'Email support'] },
       { n: 'Growth', d: 'Our most-loved plan for scaling teams.', m: 2490, hot: 1, f: ['1 custom AI agent', '5 automation workflows', 'Monthly marketing sprint', 'Design hours included', 'Priority Slack channel'] },
       { n: 'Autopilot', d: 'A full AI & creative department.', m: 5990, f: ['Unlimited workflows', 'Multiple AI agents', 'Full brand & web studio', 'Dedicated strategist', 'Quarterly R&D sprint'] }
     ];
-    const render = yearly => $('#plans').innerHTML = plans.map((p, i) => `
+    const plansEl = $('#plans');
+    plansEl.innerHTML = plans.map((p, i) => `
       <div class="card plan ${p.hot ? 'plan--hot' : ''}" data-reveal style="--d:${i * .1}s">
         ${p.hot ? '<span class="ribbon">Most popular</span>' : ''}
-        <h3 class="h3">${p.n}</h3><p style="color:var(--text-dim)">${p.d}</p>
-        <div class="plan__price"><span class="grad-text">$${(yearly ? Math.round(p.m * .8) : p.m).toLocaleString()}</span><small> /month</small></div>
+        <h3 class="h3">${p.n}</h3><p class="plan__desc">${p.d}</p>
+        <div class="plan__price"><span class="grad-text" data-m="${p.m}">$${p.m.toLocaleString('en-US')}</span><small> /month</small></div>
+        <p class="plan__bill">Billed monthly · cancel anytime</p>
         <ul>${p.f.map(x => `<li>${I.check}${x}</li>`).join('')}</ul>
         <a href="contact.html?plan=${p.n}" class="btn ${p.hot ? 'btn--primary' : 'btn--ghost'}">Choose ${p.n}</a>
       </div>`).join('');
-    render(false);
     const tg = $('.pricing-toggle'), knob = $('.knob', tg), bs = $$('button', tg);
-    const place = b => { knob.style.left = b.offsetLeft + 'px'; knob.style.width = b.offsetWidth + 'px'; };
-    place(bs[0]);
-    bs.forEach((b, i) => b.addEventListener('click', () => { bs.forEach(x => x.classList.remove('on')); b.classList.add('on'); place(b); render(i === 1); NB.observe($('#plans')); NB.bindCards($('#plans')); NB.magnet($('#plans')); }));
+    const place = b => { knob.style.transform = `translateX(${b.offsetLeft - 5}px)`; knob.style.width = b.offsetWidth + 'px'; };
+    requestAnimationFrame(() => place(bs[0])); addEventListener('resize', () => place($('button.on', tg)));
+    if (document.fonts) document.fonts.ready.then(() => place($('button.on', tg)));
+    bs.forEach((b, i) => b.addEventListener('click', () => {
+      bs.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); place(b);
+      const yearly = i === 1;
+      $$('[data-m]', plansEl).forEach(el => {
+        const from = parseInt(el.textContent.replace(/\D/g, '')), to = yearly ? Math.round(+el.dataset.m * .8) : +el.dataset.m, t0 = performance.now();
+        const step = t => { const p = Math.min(1, (t - t0) / 500), v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); el.textContent = '$' + v.toLocaleString('en-US'); if (p < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      });
+      $$('.plan__bill', plansEl).forEach(el => el.textContent = yearly ? 'Billed yearly · save 20%' : 'Billed monthly · cancel anytime');
+    }));
     // FAQ: only one open
     $$('.faq details').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('.faq details').forEach(o => o !== d && (o.open = false)); }));
   });
 
+  /* Shared list filter (products + blog) */
+  const listFilter = ({ grid, items, match, chips, search, count, noun, param }) => {
+    const qs = new URLSearchParams(location.search);
+    let cat = qs.get(param) || 'all', q = '';
+    if (![...$$('.filter', chips)].some(f => f.dataset.cat === cat)) cat = 'all';
+    const apply = (animate = true) => {
+      let n = 0;
+      $$(items, grid).forEach(c => {
+        const ok = match(c, cat, q);
+        c.classList.toggle('is-hidden', !ok);
+        if (ok && animate) { c.classList.remove('flip-anim'); void c.offsetWidth; c.classList.add('flip-anim', 'in'); c.style.animationDelay = (n * 50) + 'ms'; }
+        if (ok) n++;
+      });
+      $('.empty', grid).classList.toggle('is-hidden', n > 0);
+      count.textContent = `${n} ${noun}${n === 1 ? '' : 's'}`;
+      $$('.filter', chips).forEach(f => { f.classList.toggle('on', f.dataset.cat === cat); f.setAttribute('aria-pressed', f.dataset.cat === cat); });
+      const u = new URL(location.href); if (cat === 'all') u.searchParams.delete(param); else u.searchParams.set(param, cat); history.replaceState(null, '', u);
+    };
+    chips.addEventListener('click', e => { const b = e.target.closest('.filter'); if (!b) return; cat = b.dataset.cat; apply(); });
+    let tmr; search.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { q = search.value.toLowerCase().trim(); apply(); }, 120); });
+    addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); search.focus(); } });
+    apply(false);
+  };
+
   /* ================= PRODUCTS ================= */
   if (page === 'products') after(() => {
     const grid = $('#productGrid');
-    grid.innerHTML = NB.products.map(NB.productCard).join('') + '<div class="empty is-hidden">No products match. Try another search ✦</div>';
-    let cat = 'all', q = '';
-    const apply = () => {
-      let n = 0;
-      $$('.product', grid).forEach(c => {
-        const p = NB.products.find(x => x.id === c.dataset.id);
-        const ok = (cat === 'all' || p.cat === cat) && (p.name + p.desc + p.cat).toLowerCase().includes(q);
-        c.classList.toggle('is-hidden', !ok);
-        if (ok) { c.classList.remove('flip-anim'); void c.offsetWidth; c.classList.add('flip-anim'); c.style.animationDelay = (n++ * 50) + 'ms'; c.classList.add('in'); }
-      });
-      $('.empty', grid).classList.toggle('is-hidden', n > 0);
-    };
-    $$('.filter').forEach(f => f.addEventListener('click', () => { $$('.filter').forEach(x => x.classList.remove('on')); f.classList.add('on'); cat = f.dataset.cat; apply(); }));
-    $('#pSearch').addEventListener('input', e => { q = e.target.value.toLowerCase().trim(); apply(); });
-    const id = new URLSearchParams(location.search).get('id'); if (id) setTimeout(() => NB.openProduct(id), 600);
+    grid.innerHTML = NB.products.map(NB.productCard).join('') + '<p class="empty is-hidden">No products match. Try another search ✦</p>';
+    listFilter({
+      grid, items: '.product', chips: $('#productFilters'), search: $('#pSearch'), count: $('#pCount'), noun: 'product', param: 'cat',
+      match: (c, cat, q) => { const p = NB.products.find(x => x.id === c.dataset.id); return (cat === 'all' || p.cat === cat) && (p.name + ' ' + p.desc + ' ' + NB.catLabel(p.cat)).toLowerCase().includes(q); }
+    });
+    const id = new URLSearchParams(location.search).get('id'); if (id) setTimeout(() => NB.openProduct(id), 400);
   });
 
   /* ================= BLOG ================= */
   if (page === 'blog') after(() => {
-    const f = NB.posts.find(p => p.featured), rest = NB.posts.filter(p => !p.featured);
+    const f = NB.posts.find(p => p.featured) || NB.posts[0], rest = NB.posts.filter(p => p !== f);
     $('#featured').innerHTML = `
       <a href="post.html?p=${f.slug}" class="card post-card featured" data-cursor="Read" data-reveal>
         <div class="post-card__cover">${NB.cover(f, true)}</div>
-        <div class="post-card__body"><span class="tag" style="width:max-content;background:var(--mint);color:#022;border-color:var(--mint)">Featured</span>
+        <div class="post-card__body"><span class="tag tag--solid">Featured</span>
           <div class="post-card__meta"><b>${f.cat}</b><span>${NB.fmt(f.date)}</span><span>${f.read} min read</span></div>
-          <h3>${f.title}</h3><p>${f.excerpt}</p><span class="btn btn--ghost btn--sm" style="width:max-content">Read article →</span></div>
+          <h2 class="featured__title">${f.title}</h2><p>${f.excerpt}</p><span class="btn btn--ghost btn--sm">Read article →</span></div>
       </a>`;
     const grid = $('#postGrid');
-    grid.innerHTML = rest.map(NB.postCard).join('') + '<div class="empty is-hidden">Nothing found. Maybe write it yourself? 😉</div>';
-    const cats = ['All', ...new Set(NB.posts.map(p => p.cat))];
-    $('#blogFilters').innerHTML = cats.map((c, i) => `<button class="filter ${i ? '' : 'on'}" data-cat="${c}">${c}</button>`).join('');
-    let cat = 'All', q = '';
-    const apply = () => {
-      let n = 0;
-      $$('.post-card', grid).forEach(c => {
-        const p = NB.posts.find(x => c.getAttribute('href').endsWith(x.slug));
-        const ok = (cat === 'All' || p.cat === cat) && (p.title + p.excerpt).toLowerCase().includes(q);
-        c.classList.toggle('is-hidden', !ok);
-        if (ok) { c.classList.remove('flip-anim'); void c.offsetWidth; c.classList.add('flip-anim', 'in'); c.style.animationDelay = (n++ * 60) + 'ms'; }
-      });
-      $('.empty', grid).classList.toggle('is-hidden', n > 0);
-    };
-    $('#blogFilters').addEventListener('click', e => { const b = e.target.closest('.filter'); if (!b) return; $$('#blogFilters .filter').forEach(x => x.classList.remove('on')); b.classList.add('on'); cat = b.dataset.cat; apply(); });
-    $('#bSearch').addEventListener('input', e => { q = e.target.value.toLowerCase().trim(); apply(); });
-    addEventListener('keydown', e => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#bSearch').focus(); } });
+    grid.innerHTML = rest.map(NB.postCard).join('') + '<p class="empty is-hidden">Nothing found. Maybe we should write it? 😉</p>';
+    const cats = ['all', ...new Set(NB.posts.map(p => p.cat))];
+    $('#blogFilters').innerHTML = cats.map(c => `<button class="filter" type="button" data-cat="${c}">${c === 'all' ? 'All' : c}</button>`).join('');
+    listFilter({
+      grid, items: '.post-card', chips: $('#blogFilters'), search: $('#bSearch'), count: $('#bCount'), noun: 'article', param: 'topic',
+      match: (c, cat, q) => { const p = NB.posts.find(x => x.slug === c.dataset.slug); return (cat === 'all' || p.cat === cat) && (p.title + ' ' + p.excerpt + ' ' + p.cat).toLowerCase().includes(q); }
+    });
   });
 
   /* ================= POST ================= */
   if (page === 'post') after(() => {
     const slug = new URLSearchParams(location.search).get('p');
-    const p = NB.posts.find(x => x.slug === slug) || NB.posts[0];
+    const idx = Math.max(0, NB.posts.findIndex(x => x.slug === slug)), p = NB.posts[idx];
     document.title = p.title + ' — NiceyBud Blog';
-    $('#pCat').textContent = p.cat;
+    const md = $('meta[name="description"]'); if (md) md.content = p.excerpt;
+    $$('meta[property="og:title"]').forEach(m => m.content = p.title);
+    $$('meta[property="og:description"]').forEach(m => m.content = p.excerpt);
+    const crumb = $('#pCat'); crumb.innerHTML = `<a href="blog.html?topic=${encodeURIComponent(p.cat)}">${p.cat}</a>`;
     const h = $('#pTitle'); h.textContent = p.title; NB.split(h);
-    $('#pMeta').innerHTML = `<div class="author"><span class="av">${p.author.split(' ').map(x => x[0]).join('')}</span><div><b>${p.author}</b><br><span style="color:var(--text-mute)">NiceyBud Team</span></div></div><span>${I.clock.replace('<svg', '<svg width="16" style="display:inline;vertical-align:-3px"')} ${p.read} min read</span><span>${NB.fmt(p.date)}</span>`;
+    $('#pMeta').innerHTML = `<div class="author"><span class="av" aria-hidden="true">${p.author.split(' ').map(x => x[0]).join('')}</span><div><b>${p.author}</b><br><span class="muted">NiceyBud Team</span></div></div><span class="meta-item">${I.clock} ${p.read} min read</span><time datetime="${p.date}">${NB.fmt(p.date)}</time>`;
     $('#pCover').innerHTML = NB.cover(p, true);
     $('#prose').innerHTML = NB.postBody(p);
-    $('#toc').innerHTML = '<h5>On this page</h5>' + $$('#prose h2').map(h2 => `<a href="#${h2.id}">${h2.textContent}</a>`).join('');
+    $('#toc').innerHTML = '<h2 class="toc__h">On this page</h2>' + $$('#prose h2').map(h2 => `<a href="#${h2.id}">${h2.textContent}</a>`).join('');
     const tocLinks = $$('#toc a');
     const sio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) tocLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
     $$('#prose h2').forEach(x => sio.observe(x));
     const bar = $('.reading-bar'), art = $('#prose');
-    addEventListener('scroll', () => { const r = art.getBoundingClientRect(); bar.style.width = Math.min(100, Math.max(0, -r.top / (r.height - innerHeight) * 100)) + '%'; }, { passive: true });
-    $('#copyLink').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(location.href); NB.toast('🔗 Link copied!'); });
+    NB.onScroll(() => { const r = art.getBoundingClientRect(); bar.style.transform = `scaleX(${Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)))})`; });
+    $('#copyLink').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(location.href); NB.toast('🔗 Link copied!'); } catch (e) { NB.toast('Copy failed — use your browser\'s share menu'); }
+    });
     $('#shareX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(p.title) + '&url=' + encodeURIComponent(location.href);
     $('#shareIn').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(location.href);
-    let claps = 0; const cb = $('#clapBtn'), cn = $('#clapN');
-    cb.addEventListener('click', () => { claps++; cn.textContent = (128 + claps) + ' claps'; const s = document.createElement('span'); s.className = 'burst'; s.textContent = '+' + claps; cb.appendChild(s); setTimeout(() => s.remove(), 800); if (claps === 10) NB.confetti(); });
-    $('#related').innerHTML = NB.posts.filter(x => x.slug !== p.slug).slice(0, 3).map(NB.postCard).join('');
+    let claps = 0; const cb = $('#clapBtn'), cn = $('#clapN'), base = 40 + (p.slug.length * 7) % 160;
+    cn.textContent = base + ' claps';
+    cb.addEventListener('click', () => { claps++; cn.textContent = (base + claps) + ' claps'; const s = document.createElement('span'); s.className = 'burst'; s.setAttribute('aria-hidden', 'true'); s.textContent = '+' + claps; cb.appendChild(s); setTimeout(() => s.remove(), 800); if (claps === 10) NB.confetti(); });
+    const prev = NB.posts[idx - 1], next = NB.posts[idx + 1];
+    $('#postNav').innerHTML = (prev ? `<a href="post.html?p=${prev.slug}" class="card post-nav__link"><small>← Newer</small><b>${prev.title}</b></a>` : '<span></span>') + (next ? `<a href="post.html?p=${next.slug}" class="card post-nav__link post-nav__link--next"><small>Older →</small><b>${next.title}</b></a>` : '');
+    const related = NB.posts.filter(x => x !== p).sort((a, b) => (b.cat === p.cat) - (a.cat === p.cat)).slice(0, 3);
+    $('#related').innerHTML = related.map(NB.postCard).join('');
   });
 
   /* ================= ABOUT ================= */
   if (page === 'about') after(() => {
-    // scroll-lit manifesto
     const m = $('#manifesto');
-    m.innerHTML = m.textContent.trim().split(/\s+/).map(w => `<span class="wd">${w}</span>`).join(' ');
+    m.setAttribute('aria-label', m.textContent.trim());
+    m.innerHTML = m.textContent.trim().split(/\s+/).map(w => `<span class="wd" aria-hidden="true">${w}</span>`).join(' ');
     const wds = $$('.wd', m);
-    const lit = () => { const r = m.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .8 - r.top) / (r.height + innerHeight * .3))); const n = Math.floor(p * wds.length); wds.forEach((w, i) => w.classList.toggle('lit', i < n)); };
-    addEventListener('scroll', lit, { passive: true }); lit();
-    // timeline fill
+    let lastN = -1;
     const tl = $('.timeline'), fill = $('.timeline__fill');
-    addEventListener('scroll', () => { const r = tl.getBoundingClientRect(); fill.style.height = Math.min(r.height, Math.max(0, innerHeight * .6 - r.top)) + 'px'; }, { passive: true });
+    NB.onScroll(() => {
+      const r = m.getBoundingClientRect();
+      if (r.bottom > -200 && r.top < innerHeight + 200) {
+        const p = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .25)));
+        const n = Math.floor(p * wds.length);
+        if (n !== lastN) { wds.forEach((w, i) => w.classList.toggle('lit', i < n)); lastN = n; }
+      }
+      const t = tl.getBoundingClientRect();
+      if (t.bottom > 0 && t.top < innerHeight) fill.style.transform = `scaleY(${Math.min(1, Math.max(0, (innerHeight * .6 - t.top) / t.height))})`;
+    });
     marquee($('#mq1'), ['Curious', 'Kind', 'Relentless', 'Playful', 'Honest', 'Future-proof']);
   });
 
   /* ================= CONTACT ================= */
   if (page === 'contact') after(() => {
     const form = $('#contactForm'), range = $('#budget'), out = $('#budgetOut');
-    const upd = () => { const v = +range.value; out.textContent = v >= 50000 ? '$50k+' : '$' + (v / 1000).toFixed(v < 10000 ? 1 : 0) + 'k'; range.style.setProperty('--p', ((v - range.min) / (range.max - range.min) * 100) + '%'); };
+    const upd = () => { const v = +range.value; out.textContent = v >= 50000 ? '$50k+' : '$' + (v / 1000).toFixed(v < 10000 ? 1 : 0).replace('.0', '') + 'k'; range.style.setProperty('--p', ((v - range.min) / (range.max - range.min) * 100) + '%'); range.setAttribute('aria-valuetext', out.textContent); };
     range.addEventListener('input', upd); upd();
-    const params = new URLSearchParams(location.search), sv = params.get('service'), pl = params.get('plan');
-    if (sv) { const cb = $(`input[name="interest"][value="${sv}"]`); if (cb) cb.checked = true; }
-    if (pl) $('#msg').value = `Hi NiceyBud! I'm interested in the ${pl} plan. `;
-    form.addEventListener('submit', e => {
-      e.preventDefault(); let ok = true;
-      $$('[required]', form).forEach(el => { const f = el.closest('.field'); const bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value)); f.classList.toggle('err', bad); if (bad) ok = false; });
-      if (!ok) { NB.toast('Please fill the highlighted fields ✦'); return; }
+    const params = new URLSearchParams(location.search), sv = params.get('service'), pl = params.get('plan'), pr = NB.products.find(x => x.id === params.get('product'));
+    if (sv) { const cb = $(`input[name="interest"][value="${CSS.escape(sv)}"]`); if (cb) cb.checked = true; }
+    const msg = $('#msg');
+    if (pl && /^[\w ]{1,20}$/.test(pl)) msg.value = `Hi NiceyBud! I'm interested in the ${pl} plan. `;
+    if (pr) msg.value = `Hi NiceyBud! I have a question about ${pr.name}: `;
+    const validate = el => { const bad = !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value.trim())); const f = el.closest('.field'); f.classList.toggle('err', bad); el.setAttribute('aria-invalid', bad); return !bad; };
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const bad = $$('[required]', form).filter(el => !validate(el));
+      if (bad.length) { NB.toast('Please fill the highlighted fields ✦'); bad[0].focus(); return; }
+      if ($('#website', form).value) return; // honeypot
       const data = new FormData(form);
-      const interests = data.getAll('interest').join(', ');
-      const body = `Name: ${data.get('name')}\nEmail: ${data.get('email')}\nCompany: ${data.get('company')}\nInterests: ${interests}\nBudget: ${out.textContent}\n\n${data.get('message')}`;
+      const interests = data.getAll('interest').join(', ') || '—';
+      const body = `Name: ${data.get('name')}\nEmail: ${data.get('email')}\nCompany: ${data.get('company') || '—'}\nInterests: ${interests}\nBudget: ${out.textContent}\n\n${data.get('message')}`;
       $('#mailFallback').href = `mailto:support@niceybud.com?subject=${encodeURIComponent('New project — ' + data.get('name'))}&body=${encodeURIComponent(body)}`;
-      form.style.display = 'none'; $('.form-success').classList.add('show'); NB.confetti();
+      const endpoint = form.dataset.endpoint; let sent = false;
+      const btn = $('button[type="submit"]', form);
+      if (endpoint) {
+        btn.disabled = true; btn.classList.add('is-busy');
+        try { const r = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } }); sent = r.ok; } catch (er) { sent = false; }
+        btn.disabled = false; btn.classList.remove('is-busy');
+      }
+      $('#successText').textContent = sent ? 'Thanks — your message is in our inbox. We reply within one business day.' : 'Almost there! Tap below to send it from your email app — everything is pre-filled.';
+      form.hidden = true; const ok = $('.form-success'); ok.classList.add('show'); ok.focus(); NB.confetti();
     });
-    $$('.field input, .field textarea', form).forEach(el => el.addEventListener('input', () => el.closest('.field').classList.remove('err')));
-    $$('[data-copy]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(b.dataset.copy); NB.toast('📋 Copied ' + b.dataset.copy); }));
+    $$('.field input, .field textarea', form).forEach(el => { el.addEventListener('input', () => { if (el.closest('.field').classList.contains('err')) validate(el); }); el.addEventListener('blur', () => { if (el.required && el.value) validate(el); }); });
+    $$('[data-copy]').forEach(b => b.addEventListener('click', async e => {
+      e.preventDefault();
+      try { await navigator.clipboard.writeText(b.dataset.copy); NB.toast('📋 Copied ' + b.dataset.copy); } catch (er) { NB.toast(b.dataset.copy); }
+    }));
   });
+
+  /* Pause marquees / tickers while off-screen (saves CPU & battery) */
+  const pio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting)));
+  $$('.marquee, .testi-wrap, .core, .page-hero__deco').forEach(el => pio.observe(el));
 })();
