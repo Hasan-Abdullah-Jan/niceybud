@@ -40,17 +40,17 @@
     },
     {
       "source": "/products/flosinc/app",
-      "destination": "https://smart-stock-green-seven.vercel.app/sign-in",
+      "destination": "https://flosinc.niceybud.com/sign-in",
       "permanent": false
     },
     {
       "source": "/products/flosinc/sign-in",
-      "destination": "https://smart-stock-green-seven.vercel.app/sign-in",
+      "destination": "https://flosinc.niceybud.com/sign-in",
       "permanent": false
     },
     {
       "source": "/products/flosinc/register",
-      "destination": "https://smart-stock-green-seven.vercel.app/register",
+      "destination": "https://flosinc.niceybud.com/register",
       "permanent": false
     },
     {
