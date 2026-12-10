@@ -8,7 +8,8 @@
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const small = matchMedia('(max-width: 760px)').matches;
   const page = document.body.dataset.page || '';
-  Object.assign(NB, { $, $$, reduce, fine, small });
+  const R = root.dataset.root || ''; // path back to site root for pages in sub-folders (e.g. products/flosinc/)
+  Object.assign(NB, { $, $$, reduce, fine, small, root: R });
 
   /* ---------- Shared frame-batched scroll ---------- */
   const scrollFns = [];
@@ -20,25 +21,25 @@
 
   /* ---------- Layout injection ---------- */
   const links = [['index.html', 'Home', 'home'], ['services.html', 'Services', 'services'], ['products.html', 'Products', 'products'], ['blog.html', 'Blog', 'blog'], ['about.html', 'About', 'about'], ['contact.html', 'Contact', 'contact']];
-  const cur = l => (page === l[2] || (page === 'post' && l[2] === 'blog')) ? ' aria-current="page"' : '';
-  const logoImg = (size, alt = '') => `<img src="assets/logo-96.webp" srcset="assets/logo-96.webp 1x, assets/logo-192.webp 2x" width="${size}" height="${size}" alt="${alt}">`;
+  const cur = l => (page === l[2] || (page === 'post' && l[2] === 'blog') || (page.startsWith('flosinc') && l[2] === 'products')) ? ' aria-current="page"' : '';
+  const logoImg = (size, alt = '') => `<img src="${R}assets/logo-96.webp" srcset="${R}assets/logo-96.webp 1x, ${R}assets/logo-192.webp 2x" width="${size}" height="${size}" alt="${alt}">`;
   const navHTML = `
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
   <nav class="nav" aria-label="Main">
-    <a href="index.html" class="brand" aria-label="NiceyBud home">${logoImg(36)}<span><b>Nicey</b><em>Bud</em></span></a>
-    <ul class="nav__links"><li class="nav__pill" aria-hidden="true"></li>${links.slice(1).map(l => `<li><a href="${l[0]}"${cur(l)}>${l[1]}</a></li>`).join('')}</ul>
+    <a href="${R}index.html" class="brand" aria-label="NiceyBud home">${logoImg(36)}<span><b>Nicey</b><em>Bud</em></span></a>
+    <ul class="nav__links"><li class="nav__pill" aria-hidden="true"></li>${links.slice(1).map(l => `<li><a href="${R}${l[0]}"${cur(l)}>${l[1]}</a></li>`).join('')}</ul>
     <div class="nav__actions">
       <button class="theme-toggle" type="button" aria-label="Switch colour theme">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
-      <a href="contact.html" class="btn btn--primary btn--sm nav__cta">Let's talk ${I.arrow}</a>
+      <a href="${R}contact.html" class="btn btn--primary btn--sm nav__cta">Let's talk ${I.arrow}</a>
       <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
     </div>
   </nav>
   <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
-    <nav aria-label="Mobile">${links.map((l, i) => `<a href="${l[0]}"${cur(l)} style="--i:${i}"><small>0${i + 1}</small>${l[1]}</a>`).join('')}</nav>
+    <nav aria-label="Mobile">${links.map((l, i) => `<a href="${R}${l[0]}"${cur(l)} style="--i:${i}"><small>0${i + 1}</small>${l[1]}</a>`).join('')}</nav>
     <div class="mobile-menu__foot"><a href="mailto:support@niceybud.com">support@niceybud.com</a><a href="mailto:niceybud@gmail.com">niceybud@gmail.com</a></div>
   </div>`;
 
@@ -47,17 +48,17 @@
     <div class="container">
       <div class="footer__grid">
         <div class="footer__about">
-          <a href="index.html" class="brand" aria-label="NiceyBud home">${logoImg(36)}<span><b>Nicey</b><em>Bud</em></span></a>
+          <a href="${R}index.html" class="brand" aria-label="NiceyBud home">${logoImg(36)}<span><b>Nicey</b><em>Bud</em></span></a>
           <p>Your AI partner for growth, creativity &amp; automation. We build agents, brands and systems that make businesses feel unstoppable.</p>
           <form class="newsletter" data-newsletter><input type="email" placeholder="Your email for AI insights" required aria-label="Email address"><button class="btn btn--primary btn--sm">Join</button></form>
           <div class="socials"><a href="#" aria-label="NiceyBud on X">${I.x}</a><a href="#" aria-label="NiceyBud on LinkedIn">${I.linkedin}</a><a href="#" aria-label="NiceyBud on Instagram">${I.instagram}</a><a href="#" aria-label="NiceyBud on GitHub">${I.github}</a></div>
         </div>
-        <div><h2 class="footer__h">Explore</h2><ul>${links.map(l => `<li><a href="${l[0]}">${l[1]}</a></li>`).join('')}</ul></div>
-        <div><h2 class="footer__h">Services</h2><ul>${NB.services.map(s => `<li><a href="services.html#${s.id}">${s.title}</a></li>`).join('')}</ul></div>
+        <div><h2 class="footer__h">Explore</h2><ul>${links.map(l => `<li><a href="${R}${l[0]}">${l[1]}</a></li>`).join('')}</ul></div>
+        <div><h2 class="footer__h">Services</h2><ul>${NB.services.map(s => `<li><a href="${R}services.html#${s.id}">${s.title}</a></li>`).join('')}</ul></div>
         <div><h2 class="footer__h">Contact</h2><ul>
           <li><a href="mailto:support@niceybud.com">support@niceybud.com</a></li>
           <li><a href="mailto:niceybud@gmail.com">niceybud@gmail.com</a></li>
-          <li><a href="contact.html">Book a strategy call →</a></li>
+          <li><a href="${R}contact.html">Book a strategy call →</a></li>
         </ul></div>
       </div>
       <div class="footer__mega" aria-hidden="true">NiceyBud</div>
@@ -301,7 +302,7 @@
   };
 
   /* ---------- Shared renderers ---------- */
-  const catLabel = { agents: 'AI Agents', automation: 'Automation', marketing: 'Marketing', design: 'Design', productivity: 'Productivity' };
+  const catLabel = { erp: 'ERP', agents: 'AI Agents', automation: 'Automation', marketing: 'Marketing', design: 'Design', productivity: 'Productivity' };
   NB.catLabel = c => catLabel[c] || c;
   NB.mock = (hue, seed = 1) => {
     const bars = Array.from({ length: 9 }, (_, i) => `<b style="--h:${30 + ((i * 37 + seed * 13) % 65)}%;--dl:${i * .12}s"></b>`).join('');
@@ -310,17 +311,22 @@
   NB.cover = (p, big) => `<div class="cover-art" aria-hidden="true" style="--c1:${p.hue[0]};--c2:${p.hue[1]}"><svg viewBox="0 0 400 250" preserveAspectRatio="none"><defs><pattern id="g${p.slug}${big ? 'b' : ''}" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" fill="none" stroke="#fff" stroke-width=".5"/></pattern></defs><rect width="400" height="250" fill="url(#g${p.slug}${big ? 'b' : ''})"/><circle cx="320" cy="60" r="${big ? 70 : 40}" fill="none" stroke="#fff" stroke-width=".8"/><path d="M0 200 Q100 120 200 180 T400 140" fill="none" stroke="#fff" stroke-width="1"/></svg><span>${p.word}</span></div>`;
   const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   NB.fmt = fmt;
-  NB.productCard = (p, i = 0) => `
-    <article class="card product" data-tilt data-cursor="View" data-reveal style="--d:${(i % 3) * .08}s" data-id="${p.id}" data-cat="${p.cat}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${p.name}: view details">
-      <div class="product__media">${p.badge ? `<span class="product__badge">${p.badge}</span>` : ''}${NB.mock(p.hue, i + 1)}</div>
+  const priceHTML = p => p.priceLabel ? `${p.priceLabel}<small>${p.unit || ''}</small>` : `$${p.price}<small>${p.unit}</small>`;
+  NB.productCard = (p, i = 0) => {
+    const inner = `
+      <div class="product__media">${p.badge ? `<span class="product__badge">${p.badge}</span>` : ''}${p.logo ? `<img class="product__logo" src="${R}${p.logo}" width="56" height="56" alt="" loading="lazy" decoding="async">` : ''}${NB.mock(p.hue, i + 1)}</div>
       <div class="product__body">
         <span class="tag">${NB.catLabel(p.cat)}</span>
         <h3 class="h3">${p.name}</h3><p>${p.desc}</p>
-        <div class="product__foot"><span class="price">$${p.price}<small>${p.unit}</small></span><span class="arrow-btn" aria-hidden="true">${I.arrow}</span></div>
-      </div>
-    </article>`;
+        <div class="product__foot"><span class="price">${priceHTML(p)}</span><span class="arrow-btn" aria-hidden="true">${I.arrow}</span></div>
+      </div>`;
+    const common = `data-tilt data-reveal style="--d:${(i % 3) * .08}s;${p.hue ? `--ph:${p.hue[0]}` : ''}" data-id="${p.id}" data-cat="${p.cat}"`;
+    return p.href
+      ? `<a class="card product product--page" href="${R}${p.href}" data-cursor="Open" ${common} aria-label="${p.name}: ${p.tagline || 'open product page'}">${inner}</a>`
+      : `<article class="card product" data-cursor="View" ${common} tabindex="0" role="button" aria-haspopup="dialog" aria-label="${p.name}: view details">${inner}</article>`;
+  };
   NB.postCard = (p, i = 0) => `
-    <a href="post.html?p=${p.slug}" class="card post-card" data-tilt data-cursor="Read" data-reveal style="--d:${(i % 3) * .08}s" data-slug="${p.slug}" data-cat="${p.cat}">
+    <a href="${R}post.html?p=${p.slug}" class="card post-card" data-tilt data-cursor="Read" data-reveal style="--d:${(i % 3) * .08}s" data-slug="${p.slug}" data-cat="${p.cat}">
       <div class="post-card__cover">${NB.cover(p)}</div>
       <div class="post-card__body">
         <div class="post-card__meta"><b>${p.cat}</b><span>${fmt(p.date)}</span><span>${p.read} min read</span></div>
@@ -332,6 +338,7 @@
   let lastFocus = null;
   NB.openProduct = id => {
     const p = NB.products.find(x => x.id === id); if (!p) return;
+    if (p.href) { location.href = R + p.href; return; }
     let m = $('.modal');
     if (!m) {
       document.body.insertAdjacentHTML('beforeend', '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal__bg"></div><div class="modal__box"></div></div>');
@@ -351,8 +358,8 @@
         <span class="tag">${NB.catLabel(p.cat)}${p.badge ? ' · ' + p.badge : ''}</span>
         <h2 class="h2 modal__title" id="modalTitle">${p.name}</h2><p>${p.desc}</p>
         <ul class="features">${p.features.map(f => `<li>${f}</li>`).join('')}</ul>
-        <div class="price price--lg">$${p.price}<small>${p.unit}</small></div>
-        <div class="modal__actions"><button class="btn btn--primary" type="button" data-buy>Get ${p.name} ${I.arrow}</button><a class="btn btn--ghost" href="contact.html?product=${p.id}">Ask a question</a></div>
+        <div class="price price--lg">${priceHTML(p)}</div>
+        <div class="modal__actions"><button class="btn btn--primary" type="button" data-buy>Get ${p.name} ${I.arrow}</button><a class="btn btn--ghost" href="${R}contact.html?product=${p.id}">Ask a question</a></div>
       </div>`;
     $('.modal__close', m).onclick = NB.closeModal;
     $('[data-buy]', m).onclick = () => { NB.closeModal(); NB.toast(`✨ ${p.name} reserved — we'll email setup steps shortly.`); NB.confetti(); };
@@ -365,8 +372,8 @@
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   };
   addEventListener('keydown', e => { if (e.key === 'Escape') { NB.closeModal(); if (document.body.classList.contains('menu-open')) { setMenu(false); burger.focus(); } } });
-  document.addEventListener('click', e => { const c = e.target.closest('.product[data-id]'); if (c) NB.openProduct(c.dataset.id); });
-  document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.product[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); NB.openProduct(c.dataset.id); } });
+  document.addEventListener('click', e => { const c = e.target.closest('.product[data-id]:not(a)'); if (c) NB.openProduct(c.dataset.id); });
+  document.addEventListener('keydown', e => { const c = e.target.closest && e.target.closest('.product[data-id]:not(a)'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); NB.openProduct(c.dataset.id); } });
 
   /* ---------- Neural network canvas ---------- */
   NB.neural = canvas => {

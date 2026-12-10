@@ -1,10 +1,79 @@
 {
   "headers": [
-    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/(css|js)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
-    ] }
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(css|js)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/flosinc",
+      "destination": "/products/flosinc/",
+      "permanent": true
+    },
+    {
+      "source": "/products/flosinc/app",
+      "destination": "https://smart-stock-green-seven.vercel.app/sign-in",
+      "permanent": false
+    },
+    {
+      "source": "/products/flosinc/sign-in",
+      "destination": "https://smart-stock-green-seven.vercel.app/sign-in",
+      "permanent": false
+    },
+    {
+      "source": "/products/flosinc/register",
+      "destination": "https://smart-stock-green-seven.vercel.app/register",
+      "permanent": false
+    },
+    {
+      "source": "/products/flosinc/help",
+      "destination": "https://smartstock-help.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/products/flosinc/download/windows",
+      "destination": "https://github.com/Hasan-Abdullah-Jan/Flosinc-Releases/releases/download/v2.1.1/Flosinc-Setup-2.1.1.exe",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "flosinc.niceybud.com"
+        }
+      ],
+      "destination": "https://smart-stock-green-seven.vercel.app/:path*"
+    }
   ]
 }

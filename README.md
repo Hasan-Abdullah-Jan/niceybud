@@ -15,11 +15,26 @@ There's no build step and nothing to install: it's plain HTML, CSS and vanilla J
 | About: manifesto, values, team, timeline | `about.html` |
 | Contact: form, budget slider, emails | `contact.html` (`?service=…`, `?plan=…`, `?product=…`) |
 | 404 | `404.html` |
+| Flosinc product page (manufacturing ERP) | `products/flosinc/` |
+| Flosinc download, release notes (`#whats-new`), install steps | `products/flosinc/download/` |
 
 ## Editing content
 - **Services, products, blog posts and article text:** `js/data.js`. Add an entry and it shows up everywhere (home, listings, footer, article page, related posts).
 - **Logo:** `assets/brand/logo-transparent.png` is the cut-out master. The web sizes are `assets/logo-96/192/512.webp`, plus the favicons and `assets/og.jpg` for link previews. The original upload is kept at `assets/brand/logo-source.jpeg`.
 - **Fonts:** Space Grotesk, Inter and JetBrains Mono are self-hosted in `assets/fonts/` (SIL Open Font License).
+
+## Product pages and sub-folders
+Products with their own page (like Flosinc) set `href` in `js/data.js`. Their card then links to that page instead of opening the detail dialog. Pages inside sub-folders declare the path back to the site root on `<html data-root="../../">`. The shared nav, footer, logo and cards prefix every internal link with it, so the layout works at any depth. A small inline script also adds a missing trailing slash (for example `/products/flosinc` → `/products/flosinc/`), so relative paths always resolve.
+
+Short links (in `vercel.json`): `/flosinc`, `/products/flosinc/app` and `/sign-in` (web app sign-in), `/products/flosinc/register`, `/products/flosinc/help` and `/products/flosinc/download/windows` (the installer). When a new Flosinc version ships, update the installer URL there and on the download page.
+
+### flosinc.niceybud.com
+The Flosinc web app lives on its own Vercel project (`smart-stock-green-seven.vercel.app`). The cleanest setup:
+1. In the Flosinc web app's Vercel project, go to **Settings → Domains** and add `flosinc.niceybud.com`.
+2. At the DNS provider for niceybud.com, add a `CNAME` record: name `flosinc`, value `cname.vercel-dns.com`.
+3. Vercel issues the SSL certificate automatically. `https://flosinc.niceybud.com/sign-in` then serves the app directly.
+
+Fallback: `vercel.json` also has a host-based rewrite. If `flosinc.niceybud.com` is attached to *this* project instead, it proxies every path to the web app. Prefer attaching the domain to the app's own project, because proxying can interfere with sign-in cookies.
 
 ## Contact form
 By default, a valid submission shows a success screen with a pre-filled `mailto:` button addressed to support@niceybud.com. To receive messages directly, create a free form endpoint (for example Formspree or Getform) and paste its URL into `contact.html`:

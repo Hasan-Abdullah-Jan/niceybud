@@ -25,7 +25,8 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, r));
 const BASE = `http://localhost:${server.address().port}`;
 
-const PAGES = ['index', 'services', 'products', 'blog', 'post', 'about', 'contact', '404'];
+const PAGES = ['index', 'services', 'products', 'products/flosinc/', 'products/flosinc/download/', 'blog', 'post', 'about', 'contact', '404'];
+const pageUrl = n => n.endsWith('/') ? n : n + '.html';
 const VIEWPORTS = [{ name: 'phone', width: 360, height: 740 }, { name: 'tablet', width: 768, height: 1024 }, { name: 'desktop', width: 1440, height: 900 }];
 let passed = 0, failed = 0; const failures = [];
 const check = (cond, name) => { if (cond) passed++; else { failed++; failures.push(name); console.log('  ✗ ' + name); } };
@@ -54,7 +55,7 @@ console.log('▶ Page health across viewports');
 for (const vp of VIEWPORTS) {
   for (const name of PAGES) {
     const page = await newPage({ viewport: { width: vp.width, height: vp.height } });
-    const url = `${BASE}/${name}.html`;
+    const url = `${BASE}/${pageUrl(name)}`;
     await page.goto(url, { waitUntil: 'load' }); await settle(page); await page.waitForTimeout(300);
     await scrollThrough(page);
     const r = await page.evaluate(() => ({
@@ -87,7 +88,7 @@ console.log('▶ Internal links');
   const page = await newPage();
   const seen = new Set();
   for (const name of PAGES) {
-    await page.goto(`${BASE}/${name}.html`);
+    await page.goto(`${BASE}/${pageUrl(name)}`);
     const hrefs = await page.$$eval('a[href]', as => as.map(a => a.href));
     for (const h of hrefs) if (h.startsWith(BASE)) seen.add(h.split('#')[0]);
   }
@@ -173,7 +174,7 @@ console.log('▶ Products');
   const page = await newPage();
   await page.goto(`${BASE}/products.html`); await settle(page);
   const visible = () => page.$$eval('#productGrid .product:not(.is-hidden)', x => x.map(e => e.dataset.id));
-  check((await visible()).length === 9, 'all 9 products listed');
+  check((await visible()).length === 10, 'all 10 products listed');
   await page.click('.filter[data-cat="agents"]');
   check(JSON.stringify(await visible()) === '["budbot","leadhunter"]', 'filter: AI Agents');
   check(page.url().includes('cat=agents'), 'filter reflected in URL');
@@ -194,6 +195,38 @@ console.log('▶ Products');
   check((await page.textContent('#modalTitle')) === 'Pulse Analytics', 'modal opens with keyboard');
   await page.goto(`${BASE}/products.html?cat=design`);
   check(JSON.stringify(await visible()) === '["brandkit-ai","pixelmuse"]', 'URL ?cat=design preselects filter');
+  await page.goto(`${BASE}/products.html?cat=erp`);
+  check(JSON.stringify(await visible()) === '["flosinc"]', 'ERP filter shows Flosinc');
+  check(await page.$eval('.product[data-id="flosinc"]', a => a.tagName === 'A' && a.getAttribute('href') === 'products/flosinc/'), 'Flosinc card links to its own page');
+  check(await page.$eval('.product[data-id="flosinc"] .product__logo', i => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0, () => false))), 'Flosinc logo renders on card');
+  await page.click('.product[data-id="flosinc"]'); await page.waitForURL(/products\/flosinc\/$/);
+  check(!(await page.isVisible('.modal.open')), 'Flosinc card navigates instead of opening the modal');
+  await page.goto(`${BASE}/products.html?id=flosinc`); await page.waitForURL(/products\/flosinc\/$/);
+  check(true, '?id=flosinc forwards to the product page');
+  await page.context().close();
+}
+
+/* ---------- 6b. Flosinc product pages ---------- */
+console.log('▶ Flosinc pages');
+{
+  const page = await newPage();
+  await page.goto(`${BASE}/products/flosinc`); await page.waitForURL(/products\/flosinc\/$/);
+  check(true, 'missing trailing slash is corrected');
+  check(await page.$eval('.nav__links a[aria-current="page"]', a => a.textContent.trim()) === 'Products', 'Products nav item active on Flosinc page');
+  check(await page.$eval('.nav .brand img', i => i.complete && i.naturalWidth > 0), 'shared logo resolves from sub-folder');
+  check(await page.$eval('.nav__links a[href$="blog.html"]', a => new URL(a.href).pathname === '/blog.html'), 'nav links resolve to site root');
+  check(await page.$$eval('.flo-mod', x => x.length) === 9, 'all 9 Flosinc modules shown');
+  check(await page.$eval('a[href$="/sign-in"]', a => a.href === 'https://smart-stock-green-seven.vercel.app/sign-in' && a.target === '_blank'), 'web app CTA opens sign-in in new tab');
+  await page.$eval('.flo-flow', e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1400);
+  check(await page.$$eval('.flo-flow li.on', x => x.length) >= 1, 'connected flow animates');
+  await page.click('.flo-ctas a[href="download/"]'); await page.waitForURL(/flosinc\/download\/$/);
+  check(await page.isVisible('#whats-new'), 'download page has #whats-new section');
+  check(await page.$eval('#dlBtn', a => a.href.endsWith('/v2.1.1/Flosinc-Setup-2.1.1.exe')), 'download button points at the 2.1.1 installer');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.click('[data-copy-text]'); await page.waitForTimeout(200);
+  check((await page.evaluate(() => navigator.clipboard.readText())).length === 64, 'checksum copies to clipboard');
+  await page.goto(`${BASE}/index.html`);
+  check(await page.$eval('#homeProducts .product', a => a.dataset.id) === 'flosinc', 'Flosinc featured first on home');
   await page.context().close();
 }
 
@@ -260,8 +293,8 @@ console.log('▶ Accessibility & resilience');
   await rm.context().close();
 
   const nojs = await browser.newContext({ javaScriptEnabled: false }); const p = await nojs.newPage();
-  for (const name of ['index', 'services', 'about', 'contact']) {
-    await p.goto(`${BASE}/${name}.html`);
+  for (const name of ['index', 'services', 'about', 'contact', 'products/flosinc/', 'products/flosinc/download/']) {
+    await p.goto(`${BASE}/${pageUrl(name)}`);
     check(await p.$eval('h1', h => getComputedStyle(h).opacity !== '0' && h.textContent.trim().length > 3), `no-JS: ${name} headline readable`);
     check(await p.$$eval('[data-reveal]', els => els.every(e => getComputedStyle(e).opacity === '1')), `no-JS: ${name} content not hidden`);
   }
@@ -283,12 +316,12 @@ console.log('▶ Accessibility & resilience');
 /* ---------- 10. Performance budget ---------- */
 console.log('▶ Performance');
 {
-  for (const [name, vp] of [['index', { width: 390, height: 844 }], ['index', { width: 1440, height: 900 }], ['blog', { width: 390, height: 844 }], ['post', { width: 390, height: 844 }]]) {
+  for (const [name, vp] of [['index', { width: 390, height: 844 }], ['index', { width: 1440, height: 900 }], ['blog', { width: 390, height: 844 }], ['post', { width: 390, height: 844 }], ['products/flosinc/', { width: 390, height: 844 }], ['products/flosinc/download/', { width: 1440, height: 900 }]]) {
     const page = await newPage({ viewport: vp });
     const local = [], external = [];
     page.on('request', r => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:')) external.push(r.url()); });
     page.on('response', async r => { if (r.url().startsWith(BASE)) { try { local.push((await r.body()).length); } catch (e) {} } });
-    await page.goto(`${BASE}/${name}.html`, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+    await page.goto(`${BASE}/${pageUrl(name)}`, { waitUntil: 'load' }); await page.waitForTimeout(1500);
     const m = await page.evaluate(() => new Promise(res => {
       let lcp = 0, cls = 0;
       new PerformanceObserver(l => l.getEntries().forEach(e => lcp = e.startTime)).observe({ type: 'largest-contentful-paint', buffered: true });

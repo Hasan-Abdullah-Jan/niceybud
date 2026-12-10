@@ -329,6 +329,21 @@
     }));
   });
 
+  /* ================= FLOSINC (products/flosinc/…) ================= */
+  if (page && page.startsWith('flosinc')) after(() => {
+    // Light up the connected flow step by step while it's on screen
+    const flow = $('.flo-flow');
+    if (flow) {
+      const steps = $$('li', flow); let i = 0, t = 0;
+      const tick = () => { steps.forEach((s, k) => s.classList.toggle('on', k === i)); i = (i + 1) % steps.length; };
+      if (reduce) steps.forEach(s => s.classList.add('on'));
+      else new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) { tick(); t = setInterval(tick, 1100); } }).observe(flow);
+    }
+    $$('[data-copy-text]').forEach(b => b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copyText); NB.toast('📋 Copied ' + (b.dataset.copyLabel || 'text')); } catch (er) { NB.toast('Copy failed — select the text manually'); }
+    }));
+  });
+
   /* Pause marquees / tickers while off-screen (saves CPU & battery) */
   const pio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting)));
   $$('.marquee, .testi-wrap, .core, .page-hero__deco').forEach(el => pio.observe(el));
