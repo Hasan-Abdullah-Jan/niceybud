@@ -314,7 +314,7 @@
   const priceHTML = p => p.priceLabel ? `${p.priceLabel}<small>${p.unit || ''}</small>` : `$${p.price}<small>${p.unit}</small>`;
   NB.productCard = (p, i = 0) => {
     const inner = `
-      <div class="product__media">${p.badge ? `<span class="product__badge">${p.badge}</span>` : ''}${p.logo ? `<img class="product__logo" src="${R}${p.logo}" width="56" height="56" alt="" loading="lazy" decoding="async">` : ''}${NB.mock(p.hue, i + 1)}</div>
+      <div class="product__media">${p.badge ? `<span class="product__badge">${p.badge}</span>` : ''}${p.logo ? `<img class="product__logo" src="${R}${p.logo}"${p.logo2x ? ` srcset="${R}${p.logo} 1x, ${R}${p.logo2x} 2x"` : ''} width="56" height="56" alt="" loading="lazy" decoding="async">` : ''}${p.shot ? `<img class="product__shot" src="${R}${p.shot}" width="640" height="400" alt="${p.shotAlt || ''}" loading="lazy" decoding="async">` : NB.mock(p.hue, i + 1)}</div>
       <div class="product__body">
         <span class="tag">${NB.catLabel(p.cat)}</span>
         <h3 class="h3">${p.name}</h3><p>${p.desc}</p>

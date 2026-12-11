@@ -890,16 +890,16 @@ img { height: auto; }
 .product__logo { position: absolute; z-index: 2; right: 16px; top: 16px; width: 56px; height: 56px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .6s var(--ease); }
 .product:hover .product__logo { transform: rotate(-8deg) scale(1.08); }
 .product--page .product__badge { background: var(--ph, var(--mint)); color: #0c0c1a; }
-.flo { --flo: #9497fb; --flo-ink: #0c0c1a; --flo-soft: rgba(148,151,251,.14); }
-:root[data-theme="light"] .flo { --flo: #4f46e5; --flo-ink: #fff; --flo-soft: rgba(79,70,229,.1); }
+.flo { --flo: #5b8cff; --flo-2: #1652e0; --flo-ink: #030a1f; --flo-soft: rgba(91,140,255,.14); --flo-glow: rgba(91,140,255,.4); }
+:root[data-theme="light"] .flo { --flo: #1652e0; --flo-2: #0e389e; --flo-ink: #fff; --flo-soft: rgba(22,82,224,.08); --flo-glow: rgba(22,82,224,.3); }
 .flo .eyebrow i { background: var(--flo); }
-.flo-grad { background: linear-gradient(100deg, var(--flo) 0%, var(--cyan) 55%, var(--mint) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.flo-grad { background: linear-gradient(100deg, var(--flo) 0%, #7aa2ff 50%, #6fd3dd 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .flo-hero .h1.flo-h1 { font-size: clamp(44px, 7.4vw, 112px); max-width: 15ch; }
 .flo-hero--dl .h1.flo-h1 { max-width: 12ch; }
 .flo-deco { opacity: .75; }
 .flo-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
-.flo-btn { background: var(--flo); color: var(--flo-ink); box-shadow: 0 8px 30px rgba(148,151,251,.35); }
-.flo-btn:hover { box-shadow: 0 12px 50px rgba(148,151,251,.55); }
+.flo-btn { background: linear-gradient(180deg, var(--flo), var(--flo-2)); color: #fff; box-shadow: 0 8px 30px var(--flo-glow); }
+.flo-btn:hover { box-shadow: 0 12px 50px var(--flo-glow); }
 .flo .btn:hover svg.flo-ic { transform: translateY(1px) scale(1.08); }
 .flo-ic { width: 18px; height: 18px; flex: none; }
 .flo-facts { list-style: none; display: flex; flex-wrap: wrap; gap: clamp(20px, 4vw, 48px); margin-top: 48px; }
@@ -912,7 +912,7 @@ img { height: auto; }
 .flo-flow::before { content: ""; position: absolute; left: 7%; right: 7%; top: 38px; height: 2px; background: linear-gradient(90deg, var(--flo), var(--cyan), var(--mint)); opacity: .35; }
 .flo-flow li { position: relative; display: grid; justify-items: center; gap: 12px; text-align: center; font: 500 13px/1.2 var(--font-mono); letter-spacing: .04em; color: var(--text-dim); }
 .flo-flow li .flo-ic { box-sizing: content-box; width: 26px; height: 26px; padding: 24px; border-radius: 22px; background: var(--bg-2); border: 1px solid var(--border); color: var(--flo); transition: background .4s, color .4s, transform .4s var(--ease), box-shadow .4s; }
-.flo-flow li.on .flo-ic, .flo-flow li:hover .flo-ic { background: var(--flo); color: var(--flo-ink); transform: translateY(-6px); box-shadow: 0 14px 40px rgba(148,151,251,.4); }
+.flo-flow li.on .flo-ic, .flo-flow li:hover .flo-ic { background: var(--flo); color: var(--flo-ink); transform: translateY(-6px); box-shadow: 0 14px 40px var(--flo-glow); }
 .flo-flow li.on span { color: var(--text); }
 
 /* Modules */
@@ -975,3 +975,33 @@ img { height: auto; }
 }
 .flo-req .features li::before { display: none; }
 @media (max-width: 760px) { .flo-deco { display: none; } }
+
+/* Flosinc: real product screenshots */
+.product__shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; transition: transform 1s var(--ease); }
+.product:hover .product__shot { transform: scale(1.05); }
+.product--page .product__badge { color: #fff; background: linear-gradient(180deg, #5b8cff, #1652e0); }
+.flo-show-sec { padding-bottom: clamp(40px, 6vw, 80px); }
+.flo-show { position: relative; padding: 0 clamp(0px, 7vw, 110px) clamp(60px, 8vw, 120px) clamp(0px, 9vw, 150px); }
+.flo-show::before { content: ""; position: absolute; inset: 10% 15% 0; background: radial-gradient(closest-side, var(--flo-glow), transparent); filter: blur(10px); z-index: -1; opacity: .7; }
+.flo-show figure { margin: 0; }
+.flo-show img { display: block; width: 100%; height: auto; }
+.flo-browser { border-radius: 18px; overflow: hidden; border: 1px solid rgba(91,140,255,.28); background: #0b0b10; box-shadow: 0 40px 120px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.03) inset; transform: perspective(1800px) rotateX(4deg); transform-origin: 50% 100%; transition: transform 1s var(--ease); }
+.flo-show:hover .flo-browser { transform: perspective(1800px) rotateX(0); }
+.flo-browser__bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; background: #121219; border-bottom: 1px solid rgba(255,255,255,.06); }
+.flo-browser__bar i { width: 11px; height: 11px; border-radius: 50%; background: #2a2a35; }
+.flo-browser__bar i:nth-child(1) { background: #ff5f57; } .flo-browser__bar i:nth-child(2) { background: #febc2e; } .flo-browser__bar i:nth-child(3) { background: #28c840; }
+.flo-browser__bar span { margin-left: 14px; flex: 1; max-width: 420px; padding: 6px 14px; border-radius: 8px; background: #0b0b10; font: 12px var(--font-mono); color: #8a93b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flo-phone { position: absolute; right: 0; bottom: 0; width: clamp(130px, 18%, 220px); border-radius: 30px; padding: 7px; background: #0b0b10; border: 1px solid rgba(91,140,255,.3); box-shadow: 0 30px 80px rgba(0,0,0,.6); animation: floFloat 7s ease-in-out infinite; }
+.flo-phone img { border-radius: 24px; }
+.flo-panel { position: absolute; left: 0; bottom: 0; width: clamp(170px, 27%, 330px); border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.55); border: 1px solid rgba(91,140,255,.25); animation: floFloat 8s ease-in-out -3s infinite; }
+@keyframes floFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.flo-show.paused .flo-phone, .flo-show.paused .flo-panel { animation-play-state: paused; }
+.flo-show__cta { display: flex; justify-content: center; margin-top: 28px; }
+@media (prefers-reduced-motion: reduce) { .flo-phone, .flo-panel { animation: none; } .flo-browser { transform: none; } }
+@media (max-width: 760px) {
+  .flo-show { padding: 0 0 70px; }
+  .flo-panel { display: none; }
+  .flo-phone { width: 34%; right: -4px; border-radius: 22px; padding: 5px; }
+  .flo-phone img { border-radius: 18px; }
+  .flo-browser__bar span { font-size: 10px; }
+}

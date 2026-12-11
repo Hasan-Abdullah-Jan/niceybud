@@ -216,6 +216,7 @@ console.log('▶ Flosinc pages');
   check(await page.$eval('.nav .brand img', i => i.complete && i.naturalWidth > 0), 'shared logo resolves from sub-folder');
   check(await page.$eval('.nav__links a[href$="blog.html"]', a => new URL(a.href).pathname === '/blog.html'), 'nav links resolve to site root');
   check(await page.$$eval('.flo-mod', x => x.length) === 9, 'all 9 Flosinc modules shown');
+  check((await page.$$eval('.flo-show img, .product__shot', imgs => Promise.all(imgs.map(i => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0, () => false)))))).every(Boolean), 'product showcase screenshots load');
   check(await page.$eval('a[href$="/sign-in"]', a => a.href === 'https://flosinc.niceybud.com/sign-in' && a.target === '_blank'), 'web app CTA opens sign-in in new tab');
   await page.$eval('.flo-flow', e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1400);
   check(await page.$$eval('.flo-flow li.on', x => x.length) >= 1, 'connected flow animates');

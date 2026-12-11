@@ -346,5 +346,5 @@
 
   /* Pause marquees / tickers while off-screen (saves CPU & battery) */
   const pio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting)));
-  $$('.marquee, .testi-wrap, .core, .page-hero__deco').forEach(el => pio.observe(el));
+  $$('.marquee, .testi-wrap, .core, .page-hero__deco, .flo-show').forEach(el => pio.observe(el));
 })();
