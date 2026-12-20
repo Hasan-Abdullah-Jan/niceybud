@@ -25,7 +25,7 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, r));
 const BASE = `http://localhost:${server.address().port}`;
 
-const PAGES = ['index', 'services', 'products', 'products/flosinc/', 'products/flosinc/download/', 'blog', 'post', 'about', 'contact', '404'];
+const PAGES = ['index', 'services', 'products', 'products/finie/', 'products/flosinc/', 'products/flosinc/download/', 'blog', 'post', 'about', 'contact', '404'];
 const pageUrl = n => n.endsWith('/') ? n : n + '.html';
 const VIEWPORTS = [{ name: 'phone', width: 360, height: 740 }, { name: 'tablet', width: 768, height: 1024 }, { name: 'desktop', width: 1440, height: 900 }];
 let passed = 0, failed = 0; const failures = [];
@@ -174,7 +174,7 @@ console.log('▶ Products');
   const page = await newPage();
   await page.goto(`${BASE}/products.html`); await settle(page);
   const visible = () => page.$$eval('#productGrid .product:not(.is-hidden)', x => x.map(e => e.dataset.id));
-  check((await visible()).length === 10, 'all 10 products listed');
+  check((await visible()).length === 11, 'all 11 products listed');
   await page.click('.filter[data-cat="agents"]');
   check(JSON.stringify(await visible()) === '["budbot","leadhunter"]', 'filter: AI Agents');
   check(page.url().includes('cat=agents'), 'filter reflected in URL');
@@ -197,6 +197,12 @@ console.log('▶ Products');
   check(JSON.stringify(await visible()) === '["brandkit-ai","pixelmuse"]', 'URL ?cat=design preselects filter');
   await page.goto(`${BASE}/products.html?cat=erp`);
   check(JSON.stringify(await visible()) === '["flosinc"]', 'ERP filter shows Flosinc');
+  check((await page.$eval('.product[data-id="flosinc"] .price', e => e.textContent)) === '$99/yr', 'Flosinc priced $99/yr');
+  await page.goto(`${BASE}/products.html?cat=finance`);
+  check(JSON.stringify(await visible()) === '["finie"]', 'Finance filter shows Finie');
+  check((await page.$eval('.product[data-id="finie"] .price', e => e.textContent)) === '$49/yr', 'Finie priced $49/yr');
+  check(await page.$eval('.product[data-id="finie"]', a => a.getAttribute('href') === 'products/finie/'), 'Finie card links to its own page');
+  await page.goto(`${BASE}/products.html?cat=erp`);
   check(await page.$eval('.product[data-id="flosinc"]', a => a.tagName === 'A' && a.getAttribute('href') === 'products/flosinc/'), 'Flosinc card links to its own page');
   check(await page.$eval('.product[data-id="flosinc"] .product__logo', i => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0, () => false))), 'Flosinc logo renders on card');
   await page.click('.product[data-id="flosinc"]'); await page.waitForURL(/products\/flosinc\/$/);
@@ -228,6 +234,24 @@ console.log('▶ Flosinc pages');
   check((await page.evaluate(() => navigator.clipboard.readText())).length === 64, 'checksum copies to clipboard');
   await page.goto(`${BASE}/index.html`);
   check(await page.$eval('#homeProducts .product', a => a.dataset.id) === 'flosinc', 'Flosinc featured first on home');
+  await page.context().close();
+}
+
+/* ---------- 6c. Finie product page ---------- */
+console.log('▶ Finie page');
+{
+  const page = await newPage();
+  await page.goto(`${BASE}/products/finie`); await page.waitForURL(/products\/finie\/$/);
+  check(await page.$eval('.nav__links a[aria-current="page"]', a => a.textContent.trim()) === 'Products', 'Products nav item active on Finie page');
+  check(await page.$$eval(`a[href="https://finie.niceybud.com"]`, as => as.length >= 2 && as.every(a => a.target === '_blank')), 'Open Finie buttons go to finie.niceybud.com');
+  check((await page.textContent('.flo-cta')).includes('$49 a year'), 'Finie pricing shows $49 a year');
+  check(await page.$$eval('.flo-mod', x => x.length) === 9, 'all 9 Finie features shown');
+  await page.$eval('#tour', e => e.scrollIntoView());
+  check((await page.$$eval('.flo-show img', imgs => Promise.all(imgs.map(i => (i.loading = 'eager', i.decode().then(() => i.naturalWidth > 0, () => false)))))).every(Boolean), 'Finie screenshots load');
+  await page.click('.fin-tab:has-text("Goals")'); await page.waitForTimeout(600);
+  check(await page.$eval('#tourShot', i => i.currentSrc.includes('goals') && i.naturalWidth > 0), 'tour tab swaps the screenshot');
+  check((await page.textContent('#tourUrl')) === 'finie.niceybud.com/goals', 'tour updates the address bar');
+  check(await page.$eval('.fin-tab:has-text("Goals")', b => b.getAttribute('aria-selected')) === 'true', 'selected tab marked aria-selected');
   await page.context().close();
 }
 
@@ -294,7 +318,7 @@ console.log('▶ Accessibility & resilience');
   await rm.context().close();
 
   const nojs = await browser.newContext({ javaScriptEnabled: false }); const p = await nojs.newPage();
-  for (const name of ['index', 'services', 'about', 'contact', 'products/flosinc/', 'products/flosinc/download/']) {
+  for (const name of ['index', 'services', 'about', 'contact', 'products/finie/', 'products/flosinc/', 'products/flosinc/download/']) {
     await p.goto(`${BASE}/${pageUrl(name)}`);
     check(await p.$eval('h1', h => getComputedStyle(h).opacity !== '0' && h.textContent.trim().length > 3), `no-JS: ${name} headline readable`);
     check(await p.$$eval('[data-reveal]', els => els.every(e => getComputedStyle(e).opacity === '1')), `no-JS: ${name} content not hidden`);
@@ -317,7 +341,7 @@ console.log('▶ Accessibility & resilience');
 /* ---------- 10. Performance budget ---------- */
 console.log('▶ Performance');
 {
-  for (const [name, vp] of [['index', { width: 390, height: 844 }], ['index', { width: 1440, height: 900 }], ['blog', { width: 390, height: 844 }], ['post', { width: 390, height: 844 }], ['products/flosinc/', { width: 390, height: 844 }], ['products/flosinc/download/', { width: 1440, height: 900 }]]) {
+  for (const [name, vp] of [['index', { width: 390, height: 844 }], ['index', { width: 1440, height: 900 }], ['blog', { width: 390, height: 844 }], ['post', { width: 390, height: 844 }], ['products/flosinc/', { width: 390, height: 844 }], ['products/finie/', { width: 390, height: 844 }], ['products/finie/', { width: 1440, height: 900 }], ['products/flosinc/download/', { width: 1440, height: 900 }]]) {
     const page = await newPage({ viewport: vp });
     const local = [], external = [];
     page.on('request', r => { if (!r.url().startsWith(BASE) && !r.url().startsWith('data:')) external.push(r.url()); });

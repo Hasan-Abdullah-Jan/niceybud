@@ -330,7 +330,7 @@
   });
 
   /* ================= FLOSINC (products/flosinc/…) ================= */
-  if (page && page.startsWith('flosinc')) after(() => {
+  if (page && /^(flosinc|finie)/.test(page)) after(() => {
     // Light up the connected flow step by step while it's on screen
     const flow = $('.flo-flow');
     if (flow) {
@@ -339,6 +339,16 @@
       if (reduce) steps.forEach(s => s.classList.add('on'));
       else new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) { tick(); t = setInterval(tick, 1100); } }).observe(flow);
     }
+    // Screenshot tour tabs (Finie): swap the framed screenshot
+    const tabs = $$('.fin-tab'), shot = $('#tourShot'), bar = $('#tourUrl');
+    tabs.forEach(t => t.addEventListener('click', () => {
+      if (t.getAttribute('aria-selected') === 'true') return;
+      tabs.forEach(x => x.setAttribute('aria-selected', x === t));
+      shot.classList.add('is-swapping');
+      const img = new Image(); img.src = NB.root + t.dataset.src + '-1280.webp';
+      const swap = () => { shot.srcset = `${NB.root}${t.dataset.src}-720.webp 720w, ${NB.root}${t.dataset.src}-1280.webp 1280w`; shot.src = img.src; shot.alt = t.dataset.alt; bar.textContent = t.dataset.url; shot.classList.remove('is-swapping'); };
+      img.decode().then(swap, swap);
+    }));
     $$('[data-copy-text]').forEach(b => b.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(b.dataset.copyText); NB.toast('📋 Copied ' + (b.dataset.copyLabel || 'text')); } catch (er) { NB.toast('Copy failed — select the text manually'); }
     }));

@@ -15,6 +15,7 @@ There's no build step and nothing to install: it's plain HTML, CSS and vanilla J
 | About: manifesto, values, team, timeline | `about.html` |
 | Contact: form, budget slider, emails | `contact.html` (`?service=…`, `?plan=…`, `?product=…`) |
 | 404 | `404.html` |
+| Finie product page (AI financial companion), with a clickable screenshot tour | `products/finie/` |
 | Flosinc product page (manufacturing ERP) | `products/flosinc/` |
 | Flosinc download, release notes (`#whats-new`), install steps | `products/flosinc/download/` |
 
@@ -24,9 +25,9 @@ There's no build step and nothing to install: it's plain HTML, CSS and vanilla J
 - **Fonts:** Space Grotesk, Inter and JetBrains Mono are self-hosted in `assets/fonts/` (SIL Open Font License).
 
 ## Product pages and sub-folders
-Products with their own page (like Flosinc) set `href` in `js/data.js`. Their card then links to that page instead of opening the detail dialog. Pages inside sub-folders declare the path back to the site root on `<html data-root="../../">`. The shared nav, footer, logo and cards prefix every internal link with it, so the layout works at any depth. A small inline script also adds a missing trailing slash (for example `/products/flosinc` → `/products/flosinc/`), so relative paths always resolve.
+Products with their own page (Finie and Flosinc) set `href` in `js/data.js`. Their card then links to that page instead of opening the detail dialog. Pages inside sub-folders declare the path back to the site root on `<html data-root="../../">`. The shared nav, footer, logo and cards prefix every internal link with it, so the layout works at any depth. A small inline script also adds a missing trailing slash (for example `/products/flosinc` → `/products/flosinc/`), so relative paths always resolve.
 
-Short links (in `vercel.json`): `/flosinc`, `/products/flosinc/app` and `/sign-in` (web app sign-in), `/products/flosinc/register`, `/products/flosinc/help` and `/products/flosinc/download/windows` (the installer). When a new Flosinc version ships, update the installer URL there and on the download page.
+Short links (in `vercel.json`): `/finie` and `/products/finie/app` (opens finie.niceybud.com), `/flosinc`, `/products/flosinc/app` and `/sign-in` (web app sign-in), `/products/flosinc/register`, `/products/flosinc/help` and `/products/flosinc/download/windows` (the installer). When a new Flosinc version ships, update the installer URL there and on the download page.
 
 ### flosinc.niceybud.com
 The Flosinc web app lives on its own Vercel project (`smart-stock-green-seven.vercel.app`). The cleanest setup:

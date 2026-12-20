@@ -39,6 +39,16 @@
       "permanent": true
     },
     {
+      "source": "/finie",
+      "destination": "/products/finie/",
+      "permanent": true
+    },
+    {
+      "source": "/products/finie/app",
+      "destination": "https://finie.niceybud.com",
+      "permanent": false
+    },
+    {
       "source": "/products/flosinc/app",
       "destination": "https://flosinc.niceybud.com/sign-in",
       "permanent": false

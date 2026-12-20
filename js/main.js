@@ -21,7 +21,7 @@
 
   /* ---------- Layout injection ---------- */
   const links = [['index.html', 'Home', 'home'], ['services.html', 'Services', 'services'], ['products.html', 'Products', 'products'], ['blog.html', 'Blog', 'blog'], ['about.html', 'About', 'about'], ['contact.html', 'Contact', 'contact']];
-  const cur = l => (page === l[2] || (page === 'post' && l[2] === 'blog') || (page.startsWith('flosinc') && l[2] === 'products')) ? ' aria-current="page"' : '';
+  const cur = l => (page === l[2] || (page === 'post' && l[2] === 'blog') || (/^(flosinc|finie)/.test(page) && l[2] === 'products')) ? ' aria-current="page"' : '';
   const logoImg = (size, alt = '') => `<img src="${R}assets/logo-96.webp" srcset="${R}assets/logo-96.webp 1x, ${R}assets/logo-192.webp 2x" width="${size}" height="${size}" alt="${alt}">`;
   const navHTML = `
   <a class="skip-link" href="#main">Skip to content</a>
@@ -302,7 +302,7 @@
   };
 
   /* ---------- Shared renderers ---------- */
-  const catLabel = { erp: 'ERP', agents: 'AI Agents', automation: 'Automation', marketing: 'Marketing', design: 'Design', productivity: 'Productivity' };
+  const catLabel = { erp: 'ERP', finance: 'Finance', agents: 'AI Agents', automation: 'Automation', marketing: 'Marketing', design: 'Design', productivity: 'Productivity' };
   NB.catLabel = c => catLabel[c] || c;
   NB.mock = (hue, seed = 1) => {
     const bars = Array.from({ length: 9 }, (_, i) => `<b style="--h:${30 + ((i * 37 + seed * 13) % 65)}%;--dl:${i * .12}s"></b>`).join('');
@@ -320,7 +320,7 @@
         <h3 class="h3">${p.name}</h3><p>${p.desc}</p>
         <div class="product__foot"><span class="price">${priceHTML(p)}</span><span class="arrow-btn" aria-hidden="true">${I.arrow}</span></div>
       </div>`;
-    const common = `data-tilt data-reveal style="--d:${(i % 3) * .08}s;${p.hue ? `--ph:${p.hue[0]}` : ''}" data-id="${p.id}" data-cat="${p.cat}"`;
+    const common = `data-tilt data-reveal style="--d:${(i % 3) * .08}s;${p.hue ? `--ph:${p.hue[0]};--ph2:${p.hue[1]}` : ''}" data-id="${p.id}" data-cat="${p.cat}"`;
     return p.href
       ? `<a class="card product product--page" href="${R}${p.href}" data-cursor="Open" ${common} aria-label="${p.name}: ${p.tagline || 'open product page'}">${inner}</a>`
       : `<article class="card product" data-cursor="View" ${common} tabindex="0" role="button" aria-haspopup="dialog" aria-label="${p.name}: view details">${inner}</article>`;
